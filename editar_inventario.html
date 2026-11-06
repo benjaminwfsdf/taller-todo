@@ -92,6 +92,11 @@ tr.clickable:hover{
   gap:10px;
 }
 </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 
 <body>
@@ -215,12 +220,12 @@ function renderTabla(list){
     tr.className = "clickable";
 
     tr.innerHTML = `
-      <td>${p.id}</td>
-      <td>${p.sku}</td>
-      <td>${p.nombre}</td>
-      <td>${p.categoria}</td>
-      <td>${p.aplicacion || "-"}</td>
-      <td>${p.stock}</td>
+      <td>${Taller.escape(p.id)}</td>
+      <td>${Taller.escape(p.sku)}</td>
+      <td>${Taller.escape(p.nombre)}</td>
+      <td>${Taller.escape(p.categoria)}</td>
+      <td>${Taller.escape(p.aplicacion || "-")}</td>
+      <td>${Taller.escape(p.stock)}</td>
       <td>${p.activo ? '<span class="badge ok">Activo</span>' : '<span class="badge off">Inactivo</span>'}</td>
     `;
 
@@ -258,6 +263,7 @@ function cargarEnFormulario(p){
 }
 
 async function guardar(){
+  const costo_unit=$('costo_unit'), precio_unit=$('precio_unit');
   const id = $("id").value.trim();
   if(!id){
     alert("No hay producto cargado.");
@@ -277,6 +283,7 @@ async function guardar(){
     stock: Number($("stock").value || 0)
   };
 
+  if(!payload.nombre || ![payload.costo_unit,payload.precio_unit,payload.stock].every(n=>Number.isFinite(n)&&n>=0))return alert("Completa nombre y valores numéricos iguales o mayores a cero.");
   const r = await api("editInventory", payload);
   if(!r.ok){
     alert("Error al guardar: " + r.error);
@@ -289,5 +296,6 @@ async function guardar(){
 
 cargar();
 </script>
+<script>addEventListener('DOMContentLoaded',()=>{["guardar"].forEach(name=>{const original=window[name];if(typeof original!=='function')return;window[name]=async function(...args){return Taller.exclusive(name,async()=>{const buttons=[...document.querySelectorAll('button')];const states=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{return await original.apply(this,args);}catch(error){Taller.notify(error.message||'No se pudo completar la operación.');}finally{buttons.forEach((b,i)=>b.disabled=states[i]);}});};});});</script>
 </body>
 </html>

@@ -26,6 +26,11 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 .btn:hover{background:var(--brand)}
 .btn:disabled{opacity:.6}
 </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 
 <body>
@@ -69,59 +74,9 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 
-<script>
-const API_URL = "https://script.google.com/macros/s/AKfycbyCWZr55wnOeEs4xkNqspybet5jJ3MYJZor1wztE-3WdgBAjXTAXOPL8wT1d-sgFP9ODw/exec";
-const id = sessionStorage.getItem("aceite_id");
 
-function toBase64(file){
-  return new Promise(resolve=>{
-    const r = new FileReader();
-    r.onload = ()=>resolve(r.result.split(",")[1]);
-    r.readAsDataURL(file);
-  });
-}
 
-function post(payload){
-  return fetch(API_URL,{
-    method:"POST",
-    body: JSON.stringify(payload)
-  });
-}
-
-async function guardar(){
-
-  if(!(filtro_viejo.checked && sello_viejo.checked && filtro_nuevo.checked)){
-    error.style.display="block";
-    return;
-  }
-
-  const btn = document.querySelector(".btn");
-  btn.disabled = true;
-  btn.innerText = "Guardando…";
-
-  // 1️⃣ Guardar checklist (POST)
-  await post({
-    action: "actualizar_servicio",
-    id_servicio: id,
-    p4_filtro_viejo_retirado: "SI",
-    p4_sello_viejo_retirado: "SI",
-    p4_filtro_nuevo_instalado: "SI"
-  });
-
-  // 2️⃣ Guardar foto (POST)
-  if(fotoFiltro.files.length){
-    const base64 = await toBase64(fotoFiltro.files[0]);
-    await post({
-      action: "subir_foto_paso4",
-      id_servicio: id,
-      foto_filtro_instalado: base64
-    });
-  }
-
-  // 3️⃣ Continuar
-  location.href = "aceite_paso5.html";
-}
-</script>
-
+<script>window.OIL_CONFIG={"step":4,"endpoint":"https://script.google.com/macros/s/AKfycbyCWZr55wnOeEs4xkNqspybet5jJ3MYJZor1wztE-3WdgBAjXTAXOPL8wT1d-sgFP9ODw/exec","detailEndpoint":"https://script.google.com/macros/s/AKfycbwixg2mzNGSSwebf3I-YknTYVBj3iBaQx0O6F7vU2jtjKI2oDsWSa7rCOMzt3V0y-oYaA/exec"};</script>
+<script defer src="assets/oil.js"></script>
 </body>
 </html>

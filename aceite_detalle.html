@@ -70,6 +70,11 @@ a{color:#7db7ff;text-decoration:none}
 .loader{text-align:center;padding:20px;color:var(--muted)}
 .loader.hidden{display:none}
 </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 
 <body>
@@ -102,12 +107,12 @@ const API_URL="https://script.google.com/macros/s/AKfycbwixg2mzNGSSwebf3I-YknTYV
 
 // Al cargar la página, restaurar la patente si existe
 document.addEventListener('DOMContentLoaded', function() {
-  const patenteGuardada = localStorage.getItem('ultima_patente_buscada');
+  const patenteGuardada = sessionStorage.getItem('ultima_patente_buscada');
   if (patenteGuardada) {
     document.getElementById('patente').value = patenteGuardada;
     
     // Si hay patente guardada y también resultados guardados, cargarlos
-    const resultadosGuardados = localStorage.getItem('resultados_busqueda');
+    const resultadosGuardados = sessionStorage.getItem('resultados_busqueda');
     if (resultadosGuardados) {
       document.getElementById('resultados').innerHTML = resultadosGuardados;
       document.getElementById('resultados').style.display = 'block';
@@ -160,8 +165,8 @@ async function buscar(){
   input.value=patente;
   if(!patente){alert("Ingresa una patente");return;}
 
-  // Guardar patente en localStorage
-  localStorage.setItem('ultima_patente_buscada', patente);
+  // Guardar patente en sessionStorage
+  sessionStorage.setItem('ultima_patente_buscada', patente);
   
   // Mostrar loader
   const loader = document.getElementById('loader');
@@ -176,28 +181,29 @@ async function buscar(){
     loader.classList.add('hidden');
     box.style.display="block";
 
-    if(!r||!r.length){
+    if(!Array.isArray(r)) throw new Error("Respuesta inesperada");
+    if(!r.length){
       box.innerHTML="<div class='muted'>Sin servicios</div>";
-      localStorage.removeItem('resultados_busqueda');
+      sessionStorage.removeItem('resultados_busqueda');
       return;
     }
 
     const html = r.map((s,i)=>`
       <div class="servicio ${i===0?"destacado":""}">
-        <div class="fila"><b>ID:</b> ${s.id_servicio}</div>
+        <div class="fila"><b>ID:</b> ${Taller.escape(s.id_servicio)}</div>
         <div class="fila"><b>Fecha cierre:</b> ${fecha(s.fecha)}</div>
-        <div class="fila"><b>Kilometraje:</b> ${s.km} km</div>
+        <div class="fila"><b>Kilometraje:</b> ${Taller.escape(s.km)} km</div>
         <div class="fila"><b>Próximo servicio:</b> ${proximoKm(s.km,s.proximo_servicio_km)} km</div>
         ${i===0?`<div class="badge">Último servicio</div>`:""}
-        <div class="link" onclick="verDetalle(this,'${s.id_servicio}')">Ver detalle completo</div>
+        <div class="link" role="button" tabindex="0" data-id="${Taller.escape(s.id_servicio)}" onclick="verDetalle(this,this.dataset.id)" onkeydown="if(event.key==='Enter')verDetalle(this,this.dataset.id)">Ver detalle completo</div>
         <div class="detalle" style="display:none"></div>
       </div>
     `).join("");
     
     box.innerHTML = html;
     
-    // Guardar resultados en localStorage para persistencia
-    localStorage.setItem('resultados_busqueda', html);
+    // Guardar resultados en sessionStorage para persistencia
+    sessionStorage.setItem('resultados_busqueda', html);
     
   } catch (error) {
     loader.classList.add('hidden');
@@ -225,7 +231,7 @@ async function verDetalle(el,id){
   box.innerHTML = "<div class='muted'>Cargando detalles...</div>";
   
   // Si ya tenemos los detalles guardados localmente, usarlos
-  const detallesGuardados = localStorage.getItem(`detalle_${id}`);
+  const detallesGuardados = sessionStorage.getItem(`detalle_${id}`);
   if (detallesGuardados) {
     box.innerHTML = detallesGuardados;
     return;
@@ -240,52 +246,52 @@ async function verDetalle(el,id){
 
     const html = `
       <h4>Datos generales</h4>
-      <div class="fila"><b>Patente:</b> ${s.patente}</div>
-      <div class="fila"><b>Técnico:</b> ${s.tecnico}</div>
-      <div class="fila"><b>Teléfono:</b> ${s.telefono}</div>
-      <div class="fila"><b>Estado:</b> ${s.estado}</div>
+      <div class="fila"><b>Patente:</b> ${Taller.escape(s.patente)}</div>
+      <div class="fila"><b>Técnico:</b> ${Taller.escape(s.tecnico)}</div>
+      <div class="fila"><b>Teléfono:</b> ${Taller.escape(s.telefono)}</div>
+      <div class="fila"><b>Estado:</b> ${Taller.escape(s.estado)}</div>
 
       <h4>Paso 1 · Inspección inicial</h4>
       <div>Testigo aceite: ${estado(s.p1_testigo_aceite)}</div>
       <div>Fugas previas: ${estado(s.p1_fugas_previas)}</div>
       <div>Nivel bajo: ${estado(s.p1_nivel_bajo)}</div>
-      <div>Obs: ${s.p1_observaciones||"—"}</div>
+      <div>Obs: ${Taller.escape(s.p1_observaciones||"—")}</div>
 
       <h4>Paso 2 · Evidencia</h4>
-      ${s.p2_foto_aceite_url?`<div><a href="${s.p2_foto_aceite_url}" target="_blank" class="foto-link">📸 Aceite antes</a></div>`:""}
-      ${s.p2_foto_filtro_url?`<div><a href="${s.p2_foto_filtro_url}" target="_blank" class="foto-link">📸 Filtro antes</a></div>`:""}
+      ${s.p2_foto_aceite_url?`<div><a href="${Taller.escape(Taller.safeURL(s.p2_foto_aceite_url))}" target="_blank" class="foto-link">📸 Aceite antes</a></div>`:""}
+      ${s.p2_foto_filtro_url?`<div><a href="${Taller.escape(Taller.safeURL(s.p2_foto_filtro_url))}" target="_blank" class="foto-link">📸 Filtro antes</a></div>`:""}
 
       <h4>Paso 3 · Drenado</h4>
       <div>Motor temp OK: ${estado(s.p3_motor_temperatura_ok)}</div>
       <div>Tapón retirado: ${estado(s.p3_tapon_retirado)}</div>
       <div>Drenado completo: ${estado(s.p3_drenado_completo)}</div>
-      <div>Estado tapón: ${s.p3_estado_tapon||"—"}</div>
-      <div>Obs: ${s.p3_observaciones||"—"}</div>
+      <div>Estado tapón: ${Taller.escape(s.p3_estado_tapon||"—")}</div>
+      <div>Obs: ${Taller.escape(s.p3_observaciones||"—")}</div>
 
       <h4>Paso 4 · Filtro</h4>
       <div>Filtro viejo retirado: ${estado(s.p4_filtro_viejo_retirado)}</div>
       <div>Sello viejo retirado: ${estado(s.p4_sello_viejo_retirado)}</div>
       <div>Filtro nuevo instalado: ${estado(s.p4_filtro_nuevo_instalado)}</div>
-      ${s.p4_foto_filtro_url?`<div><a href="${s.p4_foto_filtro_url}" target="_blank" class="foto-link">📸 Foto filtro nuevo</a></div>`:""}
+      ${s.p4_foto_filtro_url?`<div><a href="${Taller.escape(Taller.safeURL(s.p4_foto_filtro_url))}" target="_blank" class="foto-link">📸 Foto filtro nuevo</a></div>`:""}
 
       <h4>Paso 5 · Aceite</h4>
-      <div>${s.aceite_tipo} ${s.aceite_norma} (${s.aceite_cantidad_litros} L)</div>
+      <div>${Taller.escape(s.aceite_tipo)} ${Taller.escape(s.aceite_norma)} (${Taller.escape(s.aceite_cantidad_litros)} L)</div>
 
       <h4>Paso 6 · Verificación final</h4>
       <div>Motor OK: ${estado(s.p6_motor_ok)}</div>
       <div>Testigo OK: ${estado(s.p6_testigo_aceite_ok)}</div>
       <div>Sin fugas: ${estado(s.p6_sin_fugas)}</div>
       <div>Nivel final OK: ${estado(s.p6_nivel_final_ok)}</div>
-      ${s.p6_foto_final_url?`<div><a href="${s.p6_foto_final_url}" target="_blank" class="foto-link">📸 Foto final</a></div>`:""}
+      ${s.p6_foto_final_url?`<div><a href="${Taller.escape(Taller.safeURL(s.p6_foto_final_url))}" target="_blank" class="foto-link">📸 Foto final</a></div>`:""}
 
       <h4>Observaciones finales</h4>
-      <div>${s.observaciones_finales||"—"}</div>
+      <div>${Taller.escape(s.observaciones_finales||"—")}</div>
     `;
     
     box.innerHTML = html;
     
-    // Guardar detalles en localStorage
-    localStorage.setItem(`detalle_${id}`, html);
+    // Guardar detalles en sessionStorage
+    sessionStorage.setItem(`detalle_${id}`, html);
     
   } catch (error) {
     box.innerHTML="<div class='muted'>Error al cargar detalles</div>";
@@ -293,9 +299,9 @@ async function verDetalle(el,id){
 }
 
 function volver(){
-  // Limpiar localStorage si se desea
-  // localStorage.removeItem('ultima_patente_buscada');
-  // localStorage.removeItem('resultados_busqueda');
+  // Limpiar sessionStorage si se desea
+  // sessionStorage.removeItem('ultima_patente_buscada');
+  // sessionStorage.removeItem('resultados_busqueda');
   window.location.href="checklist.html";
 }
 
@@ -308,7 +314,7 @@ window.addEventListener('beforeunload', function(e) {
 window.addEventListener('pageshow', function(event) {
   if (event.persisted) {
     // La página viene de cache, restaurar datos
-    const patenteGuardada = localStorage.getItem('ultima_patente_buscada');
+    const patenteGuardada = sessionStorage.getItem('ultima_patente_buscada');
     if (patenteGuardada) {
       document.getElementById('patente').value = patenteGuardada;
     }

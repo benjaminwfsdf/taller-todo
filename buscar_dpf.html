@@ -41,6 +41,10 @@
     .muted{color:var(--muted)}
     .models{margin-top:6px;font-size:13px;color:var(--muted)}
   </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
 </head>
 <body>
   <div class="top"><a href="#">WWW.ELSENORDELOSCANER.CL</a></div>
@@ -90,10 +94,10 @@ function draw(p){
     box.innerHTML='<b>No encontrado</b><div class="muted">Revisa Marca y ECU.</div>';
     last=[]; return;
   }
-  box.innerHTML = `<b>${p.marca}</b> · ECU: <code>${p.ecu}</code>`;
+  box.innerHTML = `<b>${Taller.escape(p.marca)}</b> · ECU: <code>${Taller.escape(p.ecu)}</code>`;
   if ((p.modelos||[]).length){
     const list = [...new Set(p.modelos)].join(', ');
-    box.innerHTML += `<div class="models">Modelos encontrados: ${list}</div>`;
+    box.innerHTML += `<div class="models">Modelos encontrados: ${Taller.escape(list)}</div>`;
   }
   const grid=document.createElement('div'); grid.className='dtcgrid';
   (p.dtcs||[]).forEach(d=>{
@@ -133,54 +137,8 @@ $('csv').addEventListener('click', ()=>{
 });
 </script>
 
-<script>
-/* PWA: navegación interna a misma ventana */
-(function () {
-  const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  if (!isStandalone) return;
 
-  const EXTERN = new Set([
-    'https://www.patentechile.com/',
-    'https://taller-todo.vercel.app/informes.html',
-    'https://taller-todo.vercel.app/buscador_averias.html'
-  ]);
-
-  const toURL = (h) => { try { return new URL(h, location.href); } catch { return null; } };
-  const sameOrigin = (u) => u && u.origin === location.origin;
-  const fileName = (u) => u ? u.pathname.split('/').pop() : '';
-  const go = (u) => location.assign(u.pathname + u.search + u.hash);
-
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href]'); if (!a) return;
-    if (a.hasAttribute('download') || a.href.startsWith('mailto:') || a.href.startsWith('tel:')) return;
-    const u = toURL(a.getAttribute('href')); if (!u) return;
-
-    const isExternalWhitelisted = EXTERN.has(u.href) || EXTERN.has(fileName(u));
-    if (sameOrigin(u) && !isExternalWhitelisted) { e.preventDefault(); go(u); }
-  }, true);
-
-  const _open = window.open;
-  window.open = function (url, target, features) {
-    const u = toURL(url);
-    const isExternalWhitelisted = EXTERN.has(u?.href) || EXTERN.has(fileName(u));
-    if (sameOrigin(u) && !isExternalWhitelisted) { go(u); return null; }
-    return _open.call(window, url, target, features);
-  };
-
-  document.addEventListener('submit', (e) => {
-    const f = e.target;
-    if (!(f && f.tagName === 'FORM')) return;
-    const u = toURL(f.getAttribute('action') || location.href);
-    if (sameOrigin(u)) f.target = '_self';
-  }, true);
-
-  document.querySelectorAll('a[target="_blank"]').forEach((a) => {
-    const u = toURL(a.getAttribute('href'));
-    const isExternalWhitelisted = EXTERN.has(u?.href) || EXTERN.has(fileName(u));
-    if (sameOrigin(u) && !isExternalWhitelisted) a.removeAttribute('target');
-  });
-})();
-</script>
+<script src="pwa-standalone.js"></script>
 </body>
 </html>
-<script async data-explicit-opt-in="true" data-cookie-opt-in="true" data-deployment-id="dpl_5Ezvn974EpE7kk6z5cRaaLYovtaa" src="https://vercel.live/_next-live/feedback/feedback.js"></script>
+

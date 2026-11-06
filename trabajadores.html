@@ -18,6 +18,11 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:clamp(12px,3
 th,td{border:1px solid #900000;padding:8px;text-align:center;}
 th{background:#900000;color:#fff;}
 </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 <body>
 <div class="topbar">👷 Trabajadores</div>
@@ -36,32 +41,32 @@ th{background:#900000;color:#fff;}
 </div>
 <script type="module">
 const BASE_URL="https://script.google.com/macros/s/AKfycbzidXZ0j8yePDr4gASEdHRS1kFl_FcgKaVLkg8M20vp4Cd7j7ql7fKPu-Jx0zKQa4hx2A/exec";
-const api=async(a,p={})=>{
-  const r=await fetch(BASE_URL,{method:"POST",headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,payload:p})});
-  return r.json();
-};
+const api=async(a,p={})=>{try{return await Taller.request(BASE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,payload:p})});}catch(error){return {ok:false,error:error.message};}};
 const $=id=>document.getElementById(id);
 async function renderTabla(data){
   if(!data.length){$('tabla').innerHTML="<p>No hay resultados.</p>";return;}
   let html="<table><thead><tr><th>ID</th><th>Nombre</th><th>Activo</th><th>Bono Total</th><th>Acciones</th></tr></thead><tbody>";
   data.forEach(t=>{
     html+=`<tr>
-      <td>${t.id}</td><td>${t.nombre}</td><td>${t.activo?'✅':'❌'}</td>
+      <td>${Taller.escape(t.id)}</td><td>${Taller.escape(t.nombre)}</td><td>${t.activo?'✅':'❌'}</td>
       <td>${(t.bono_total||0).toLocaleString('es-CL')}</td>
-      <td><button class='btn' onclick="toggle('${t.id}')">${t.activo?'Desactivar':'Activar'}</button></td>
+      <td><button class='btn' data-id="${Taller.escape(t.id)}" onclick="toggle(this.dataset.id)">${t.activo?'Desactivar':'Activar'}</button></td>
     </tr>`;
   });
   html+="</tbody></table>";$('tabla').innerHTML=html;
 }
-window.toggle=async(id)=>{const r=await api("toggleWorker",{id});if(r.ok)buscar();else alert(r.error);};
+window.toggle=async(id)=>Taller.exclusive("toggle:"+id,async()=>{const r=await api("toggleWorker",{id});if(r.ok)buscar();else alert(r.error);});
 async function buscar(){
   const q=$('buscar').value.trim();if(!q){$('tabla').innerHTML="";return;}
   const r=await api('searchWorker',{query:q});if(r.ok)renderTabla(r.data);else alert(r.error);
 }
 $('buscar').addEventListener('input',buscar);
 $('guardar').addEventListener('click',async()=>{
+  if($('guardar').disabled)return;
   const n=$('nombre').value.trim();if(!n)return alert("Escribe un nombre");
+  $('guardar').disabled=true;
   const r=await api('addWorker',{nombre:n});
+  $('guardar').disabled=false;
   if(r.ok){alert("Trabajador agregado");$('nombre').value='';buscar();}else alert(r.error);
 });
 </script>

@@ -9,7 +9,7 @@
   // Intercepta clics en <a> para controlar navegación
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
-    if (!a) return;
+    if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
 
     // Ignora downloads / mailto / tel
     if (a.hasAttribute('download') ||
@@ -32,19 +32,6 @@
       }
     }
   });
-
-  // Parchea window.open: internos dentro de la PWA
-  const _open = window.open;
-  window.open = function (url, target, features) {
-    try {
-      const u = new URL(url, location.href);
-      if (u.origin === location.origin) {
-        location.assign(u.pathname + u.search + u.hash);
-        return null;
-      }
-    } catch (_) {}
-    return _open.call(window, url, target, features);
-  };
 
   // Helpers opcionales
   window.pwaNavigate = (path, replace = false) =>

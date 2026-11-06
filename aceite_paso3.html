@@ -55,6 +55,11 @@
     }
     .btn:hover{background:var(--brand);}
   </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 
 <body>
@@ -106,50 +111,9 @@
   </div>
 </div>
 
-<script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec";
-const id = sessionStorage.getItem("aceite_id");
 
-async function apiGet(p){
-  const r = await fetch(API_URL + "?" + new URLSearchParams(p));
-  return r.json();
-}
 
-async function guardarPaso(){
-  try{
-    if(!id){
-      alert("Sesión perdida.");
-      location.href="aceite_nuevo.html";
-      return;
-    }
-
-    const ok = temp.checked && tapon.checked && drenado.checked;
-    const estado = estado_tapon.value;
-    const obs = document.getElementById("obs").value.trim();
-
-    if(!ok || !estado){
-      error.style.display="block";
-      return;
-    }
-
-    await apiGet({
-      action: "actualizar_servicio",
-      id_servicio: id,
-      p3_motor_temperatura_ok: temp.checked ? "SI" : "NO",
-      p3_tapon_retirado: tapon.checked ? "SI" : "NO",
-      p3_drenado_completo: drenado.checked ? "SI" : "NO",
-      p3_estado_tapon: estado,
-      p3_observaciones: obs
-    });
-
-    location.href="aceite_paso4.html";
-
-  }catch(e){
-    console.error(e);
-    alert("Error de conexión con la API");
-  }
-}
-</script>
-
+<script>window.OIL_CONFIG={"step":3,"endpoint":"https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec","detailEndpoint":"https://script.google.com/macros/s/AKfycbwixg2mzNGSSwebf3I-YknTYVBj3iBaQx0O6F7vU2jtjKI2oDsWSa7rCOMzt3V0y-oYaA/exec"};</script>
+<script defer src="assets/oil.js"></script>
 </body>
 </html>

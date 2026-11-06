@@ -54,6 +54,11 @@
     }
     .btn:hover{background:var(--brand);}
   </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 
 <body>
@@ -96,83 +101,10 @@
   </div>
 </div>
 
-<script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec";
-const id = sessionStorage.getItem("aceite_id");
 
-async function apiGet(p){
-  const r = await fetch(API_URL + "?" + new URLSearchParams(p));
-  return r.json();
-}
 
-function hayAlertas(){
-  return luz.checked || fugas.checked || nivel.checked;
-}
 
-async function guardarPaso(){
-  if(!id){
-    alert("Sesión perdida");
-    location.href="aceite_nuevo.html";
-    return;
-  }
-
-  const obs = observaciones.value.trim();
-
-  if(hayAlertas() && obs.length < 5){
-    alerta.style.display="block";
-    return;
-  }
-
-  await apiGet({
-    action: "actualizar_servicio",
-    id_servicio: id,
-    p1_testigo_aceite: luz.checked ? "SI" : "NO",
-    p1_fugas_previas: fugas.checked ? "SI" : "NO",
-    p1_nivel_bajo: nivel.checked ? "SI" : "NO",
-    p1_observaciones: obs
-  });
-
-  location.href="aceite_paso2.html";
-}
-</script>
-
-<!-- Code injected by live-server -->
-<script>
-	// <![CDATA[  <-- For SVG support
-	if ('WebSocket' in window) {
-		(function () {
-			function refreshCSS() {
-				var sheets = [].slice.call(document.getElementsByTagName("link"));
-				var head = document.getElementsByTagName("head")[0];
-				for (var i = 0; i < sheets.length; ++i) {
-					var elem = sheets[i];
-					var parent = elem.parentElement || head;
-					parent.removeChild(elem);
-					var rel = elem.rel;
-					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
-						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
-						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
-					}
-					parent.appendChild(elem);
-				}
-			}
-			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
-			var address = protocol + window.location.host + window.location.pathname + '/ws';
-			var socket = new WebSocket(address);
-			socket.onmessage = function (msg) {
-				if (msg.data == 'reload') window.location.reload();
-				else if (msg.data == 'refreshcss') refreshCSS();
-			};
-			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
-				console.log('Live reload enabled.');
-				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
-			}
-		})();
-	}
-	else {
-		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
-	}
-	// ]]>
-</script>
+<script>window.OIL_CONFIG={"step":1,"endpoint":"https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec","detailEndpoint":"https://script.google.com/macros/s/AKfycbwixg2mzNGSSwebf3I-YknTYVBj3iBaQx0O6F7vU2jtjKI2oDsWSa7rCOMzt3V0y-oYaA/exec"};</script>
+<script defer src="assets/oil.js"></script>
 </body>
 </html>

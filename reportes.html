@@ -17,6 +17,11 @@
          text-decoration:none;font-weight:800;cursor:pointer;transition:.2s;}
     .btn:hover{background:#900000;}
   </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 <body>
   <div class="topbar">📊 Reporte de Ventas</div>
@@ -30,14 +35,7 @@
 
 <script type="module">
 const BASE_URL = "https://script.google.com/macros/s/AKfycbx2y_JLxDmrfAwyJMKH5mVVDN1rQPZpx95OBXLOexFrLYdz9-vxFKKktjO1-2r2IM2b-g/exec"; // 👈 tu mismo endpoint
-const api = async (action,payload={})=>{
-  const res = await fetch(BASE_URL,{
-    method:"POST",
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify({action,payload})
-  });
-  return res.json();
-};
+const api=async(action,payload={})=>{try{return await Taller.request(BASE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,payload:payload})});}catch(error){return {ok:false,error:error.message};}};
 
 const $=id=>document.getElementById(id);
 
@@ -51,7 +49,7 @@ $('btnGen').addEventListener('click',async()=>{
   $('tabla').style.display='block';
 
   $('resumen').innerHTML=`
-    <h2>📅 Reporte Mensual (${r.periodo})</h2>
+    <h2>📅 Reporte Mensual (${Taller.escape(r.periodo)})</h2>
     <p><b>Total Ventas:</b> ${r.totalVentas.toLocaleString('es-CL')}</p>
     <p><b>Total Utilidad:</b> ${r.totalUtilidad.toLocaleString('es-CL')}</p>
     <p><b>Total Bonos:</b> ${r.totalBonos.toLocaleString('es-CL')}</p>`;
@@ -59,7 +57,7 @@ $('btnGen').addEventListener('click',async()=>{
   let html='<table><thead><tr><th>Trabajador</th><th>Ventas</th><th>Utilidad</th><th>Bono</th></tr></thead><tbody>';
   for(const [nombre,info] of Object.entries(r.resumenTrabajadores)){
     html+=`<tr>
-      <td>${nombre}</td>
+      <td>${Taller.escape(nombre)}</td>
       <td>${info.ventas.toLocaleString('es-CL')}</td>
       <td>${info.utilidad.toLocaleString('es-CL')}</td>
       <td>${info.bonos.toLocaleString('es-CL')}</td>

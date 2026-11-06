@@ -104,6 +104,10 @@
       background: rgba(255, 188, 73, 0.1);
     }
   </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
 </head>
 <body>
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
@@ -153,7 +157,7 @@
       <div class="subtitulo">🔜 Próximos</div>
       <div id="proximos"></div>
 
-      <a href="../index.html" class="back">← Volver al Panel Principal</a>
+      <a href="index.html" class="back">← Volver al Panel Principal</a>
       <div class="footer">© 2025 <strong>Benjamin González</strong>. Todos los derechos reservados.</div>
     </div>
   </div>
@@ -520,7 +524,7 @@
         siguientes.forEach(c => {
           const p = document.createElement("div");
           p.className = "proximo";
-          p.innerHTML = `🚗 <strong>${c.Patente}</strong> - ${c.Modelo}`;
+          p.innerHTML = `🚗 <strong>${Taller.escape(c.Patente)}</strong> - ${Taller.escape(c.Modelo)}`;
           div.appendChild(p);
         });
       } else {
@@ -649,36 +653,7 @@
     }
   </script>
 
-  <script>
-  (function () {
-    const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    if (!isStandalone) return;
-
-    const EXTERN = new Set([
-      'https://www.patentechile.com/',
-      'https://taller-todo.vercel.app/informes.html',
-      'https://taller-todo.vercel.app/buscador_averias.html'
-    ]);
-
-    const toURL = (h) => { try { return new URL(h, location.href); } catch { return null; } };
-    const sameOrigin = (u) => u && u.origin === location.origin;
-
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href]'); 
-      if (!a || a.hasAttribute('download') || a.href.startsWith('mailto:') || a.href.startsWith('tel:')) return;
-      
-      const u = toURL(a.getAttribute('href')); 
-      if (!u) return;
-
-      const fileName = u ? u.pathname.split('/').pop() : '';
-      const isExternalWhitelisted = EXTERN.has(u.href) || EXTERN.has(fileName);
-      
-      if (sameOrigin(u) && !isExternalWhitelisted) { 
-        e.preventDefault(); 
-        location.assign(u.pathname + u.search + u.hash); 
-      }
-    }, true);
-  })();
-  </script>
+  
+<script src="pwa-standalone.js"></script>
 </body>
 </html>

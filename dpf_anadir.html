@@ -35,6 +35,10 @@
     .msg{margin-top:14px;font-weight:700}
     .ok{color:#39ff78}.err{color:#ffb3b3}
   </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
 </head>
 <body>
   <div class="top"><a href="#">WWW.ELSENORDELOSCANER.CL</a></div>
@@ -95,10 +99,12 @@ renderChips([]);
 /* Guardar */
 function showMsg(t, ok=true){ const m=$('msg'); m.className='msg '+(ok?'ok':'err'); m.textContent=t; }
 $('guardar').addEventListener('click', async ()=>{
+  if($('guardar').disabled)return;
   const marca=$('marca').value.trim(), ecu=$('ecu').value.trim();
   const dtcs=uniq(parseDTCs($('dtcs').value)).join(',');
   if(!marca||!ecu){ showMsg('Completa marca y ECU.', false); return; }
 
+  $('guardar').disabled=true;
   try{
     const body = new URLSearchParams();
     body.append('action','add_or_update');
@@ -111,45 +117,13 @@ $('guardar').addEventListener('click', async ()=>{
       $('dtcs').value=(j.dtcs||[]).join(', '); renderChips(j.dtcs||[]);
       showMsg(j.created ? '✅ Registro creado' : '🟢 Registro actualizado');
     }else showMsg('Error: '+(j.error||'desconocido'), false);
-  }catch(err){ showMsg('Error de red: '+err, false); }
+  }catch(err){ showMsg('No se pudo confirmar: '+err, false); }finally{$('guardar').disabled=false;}
 });
 </script>
 
-<script>
-/* PWA: navegación interna misma ventana */
-(function () {
-  const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  if (!isStandalone) return;
-  const EXTERN = new Set(['informes.html','buscador_averias.html']);
-  const toURL = h => { try { return new URL(h, location.href); } catch { return null; } };
-  const sameOrigin = u => u && u.origin === location.origin;
-  const fileName = u => u ? u.pathname.split('/').pop() : '';
-  const go = u => location.assign(u.pathname + u.search + u.hash);
 
-  document.addEventListener('click', e => {
-    const a = e.target.closest('a[href]'); if (!a) return;
-    if (a.hasAttribute('download') || a.href.startsWith('mailto:') || a.href.startsWith('tel:')) return;
-    const u = toURL(a.getAttribute('href')); if (!u) return;
-    const whitelisted = EXTERN.has(fileName(u)) || EXTERN.has(u.href);
-    if (sameOrigin(u) && !whitelisted) { e.preventDefault(); go(u); }
-  }, true);
-
-  const _open = window.open;
-  window.open = function (url, target, features) {
-    const u = toURL(url);
-    const interno = sameOrigin(u);
-    const whitelisted = EXTERN.has(fileName(u)) || EXTERN.has(u?.href);
-    if (interno && !whitelisted) { go(u); return null; }
-    return _open.call(window, url, target, features);
-  };
-
-  document.addEventListener('submit', e => {
-    const f = e.target; if (!(f && f.tagName === 'FORM')) return;
-    const u = toURL(f.getAttribute('action') || location.href);
-    if (sameOrigin(u)) f.target = '_self';
-  }, true);
-})();
-</script>
+<script>addEventListener('DOMContentLoaded',()=>{["guardar"].forEach(name=>{const original=window[name];if(typeof original!=='function')return;window[name]=async function(...args){return Taller.exclusive(name,async()=>{const buttons=[...document.querySelectorAll('button')];const states=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{return await original.apply(this,args);}catch(error){Taller.notify(error.message||'No se pudo completar la operación.');}finally{buttons.forEach((b,i)=>b.disabled=states[i]);}});};});});</script>
+<script src="pwa-standalone.js"></script>
 </body>
 </html>
-<script async data-explicit-opt-in="true" data-cookie-opt-in="true" data-deployment-id="dpl_5Ezvn974EpE7kk6z5cRaaLYovtaa" src="https://vercel.live/_next-live/feedback/feedback.js"></script>
+

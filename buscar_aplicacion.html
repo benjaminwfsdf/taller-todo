@@ -128,6 +128,10 @@ ul.autos-list li{
   border:1px solid #333;
 }
 </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
 </head>
 
 <body>
@@ -161,14 +165,7 @@ ul.autos-list li{
 <script>
 const BASE_URL = "https://script.google.com/macros/s/AKfycbwCQdiDoUdNuWR-hggszLB95zW6VqStNgjOn9-oSBErXV9zMSiFyg6VXtdEuXWQA4hm3g/exec";
 
-const api = async (action,payload={})=>{
-  const r = await fetch(BASE_URL,{
-    method:"POST",
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({action,payload})
-  });
-  return r.json();
-};
+const api=async(action,payload={})=>{try{return await Taller.request(BASE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,payload:payload})});}catch(error){return {ok:false,error:error.message};}};
 
 let productos = [];
 const $ = id => document.getElementById(id);
@@ -186,7 +183,7 @@ async function cargar(){
   const cats = Array.from(new Set(productos.map(p=>p.categoria).filter(Boolean)));
   $("qCategoria").innerHTML =
     `<option value="">Todas las categorías</option>` +
-    cats.map(c=>`<option value="${c}">${c}</option>`).join("");
+    cats.map(c=>`<option value="${Taller.escape(c)}">${Taller.escape(c)}</option>`).join("");
 
   render(productos);
 }
@@ -211,7 +208,7 @@ function render(list){
       .filter(x => x.length);
 
     let autosHTML = lineas.length
-      ? `<ul class="autos-list">` + lineas.map(a=>`<li>${a}</li>`).join("") + `</ul>`
+      ? `<ul class="autos-list">` + lineas.map(a=>`<li>${Taller.escape(a)}</li>`).join("") + `</ul>`
       : `<i style="opacity:.6">Sin información</i>`;
 
     // Formatear precio - CAMBIADO: ahora usa precio_unit
@@ -225,17 +222,17 @@ function render(list){
 
     cont.innerHTML += `
       <div class="result">
-        <h3>${p.nombre}</h3>
+        <h3>${Taller.escape(p.nombre)}</h3>
         
         <div class="info-grid">
           <div class="info-item">
             <small>Categoría:</small>
-            <div><span class="tag">${p.categoria || "-"}</span></div>
+            <div><span class="tag">${Taller.escape(p.categoria || "-")}</span></div>
           </div>
           
           <div class="info-item">
             <small>Stock:</small>
-            <div style="font-weight:bold;color:#4CAF50;">${p.stock || 0} unidades</div>
+            <div style="font-weight:bold;color:#4CAF50;">${Taller.escape(p.stock || 0)} unidades</div>
           </div>
         </div>
 
@@ -258,7 +255,7 @@ function filtrar(){
   const filtrados = productos.filter(p=>{
     const matchCat = !categoria || p.categoria === categoria;
 
-    const texto = `${p.aplicacion||""} ${p.nombre||""} ${p.categoria||""}`.toUpperCase();
+    const texto = `${p.aplicacion||""} ${Taller.escape(p.nombre||"")} ${Taller.escape(p.categoria||"")}`.toUpperCase();
     const matchMarca = !q || texto.includes(q);
 
     return matchCat && matchMarca;

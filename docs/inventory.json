@@ -1,0 +1,467 @@
+[
+  {
+    "file": "aceite.html",
+    "title": "Aceite - Panel Principal",
+    "bytes": 2045,
+    "endpoints": [],
+    "actions": [],
+    "scripts": []
+  },
+  {
+    "file": "aceite_buscar.html",
+    "title": "Buscar cambios de aceite",
+    "bytes": 4955,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbyJvXWcFMSY3EFXeip7vdesod6ExMTV_Ubb1auUN2VIDJ5_jMK8nkvwpppdgiBmtl8b/exec"
+    ],
+    "actions": [
+      "buscar_por_patente"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "aceite_cierre.html",
+    "title": "Cierre · Cambio de Aceite",
+    "bytes": 4500,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec"
+    ],
+    "actions": [
+      "actualizar_servicio"
+    ],
+    "scripts": [
+      "https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"
+    ]
+  },
+  {
+    "file": "aceite_detalle.html",
+    "title": "Historial interno completo",
+    "bytes": 10971,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbwixg2mzNGSSwebf3I-YknTYVBj3iBaQx0O6F7vU2jtjKI2oDsWSa7rCOMzt3V0y-oYaA/exec"
+    ],
+    "actions": [
+      "buscar_por_patente",
+      "obtener_servicio"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "aceite_nuevo.html",
+    "title": "Nuevo Cambio de Aceite",
+    "bytes": 6274,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec"
+    ],
+    "actions": [
+      "nuevo_servicio"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "aceite_paso1.html",
+    "title": "Paso 1 · Verificación previa",
+    "bytes": 5555,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec"
+    ],
+    "actions": [
+      "actualizar_servicio"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "aceite_paso2.html",
+    "title": "Paso 2 · Evidencia",
+    "bytes": 3436,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycby7lJV9f1He8IckUnHJTWz6IeQl1b_BVK57l6UoA14sQqX-mcCcmjEfTuS3VwjOEyq1-w/exec"
+    ],
+    "actions": [
+      "subir_fotos"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "aceite_paso3.html",
+    "title": "Paso 3 · Drenaje",
+    "bytes": 4380,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec"
+    ],
+    "actions": [
+      "actualizar_servicio"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "aceite_paso4.html",
+    "title": "Paso 4 · Filtro de aceite",
+    "bytes": 3727,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbyCWZr55wnOeEs4xkNqspybet5jJ3MYJZor1wztE-3WdgBAjXTAXOPL8wT1d-sgFP9ODw/exec"
+    ],
+    "actions": [
+      "actualizar_servicio",
+      "subir_foto_paso4"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "aceite_paso5.html",
+    "title": "Paso 5 · Relleno de aceite",
+    "bytes": 3590,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec"
+    ],
+    "actions": [
+      "actualizar_servicio"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "aceite_paso6.html",
+    "title": "Paso 6 · Verificación final",
+    "bytes": 3841,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbxP5-MkY-L3B1Wm5hB9fQCmRfeJTEi84p-FlAWcVuNZSi109cH8bf349-R4wed7EX5b0w/exec"
+    ],
+    "actions": [
+      "actualizar_servicio",
+      "subir_foto_paso6"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "aceite_publico.html",
+    "title": "Registro de Servicio",
+    "bytes": 5275,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbzjqhFKJ_3a6Dfq8WW7e0kLhABhRjQP9fgYcor8lul0DxKLVr9MCqNzIVFDN8LdXZvkRA/exec"
+    ],
+    "actions": [
+      "obtener_servicio"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "aceite_recordatorios.html",
+    "title": "Recordatorios · Cambio de Aceite",
+    "bytes": 4849,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbyiLmLWJI3c9zXXxtyPMMe6byh7Cfk3hlSwnc9V_JeRTM9Daf3oKTT_jc745HLmpgZA/exec"
+    ],
+    "actions": [
+      "recordatorios_por_patente"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "agregar.html",
+    "title": "Agregar Vehículo",
+    "bytes": 19101,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbylWprbcHvUITXljajbJYO1pxGJ_nGtubA8NOjI-dKuoB6GRklwksrqUcS64fX-_N3a/exec"
+    ],
+    "actions": [
+      "obtenerSiguienteOT_Hoja1"
+    ],
+    "scripts": [
+      "https://vercel.live/_next-live/feedback/feedback.js"
+    ]
+  },
+  {
+    "file": "buscador_averias.html",
+    "title": "Asistente del Taller",
+    "bytes": 48143,
+    "endpoints": [],
+    "actions": [],
+    "scripts": [
+      "pwa-standalone.js"
+    ]
+  },
+  {
+    "file": "buscar.html",
+    "title": "Buscar Vehículo",
+    "bytes": 14656,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbylWprbcHvUITXljajbJYO1pxGJ_nGtubA8NOjI-dKuoB6GRklwksrqUcS64fX-_N3a/exec"
+    ],
+    "actions": [
+      "buscarPorPatente"
+    ],
+    "scripts": [
+      "https://vercel.live/_next-live/feedback/feedback.js"
+    ]
+  },
+  {
+    "file": "buscar_aplicacion.html",
+    "title": "🔎 Buscar por auto · Aceites",
+    "bytes": 6250,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbwCQdiDoUdNuWR-hggszLB95zW6VqStNgjOn9-oSBErXV9zMSiFyg6VXtdEuXWQA4hm3g/exec"
+    ],
+    "actions": [],
+    "scripts": []
+  },
+  {
+    "file": "buscar_computadores.html",
+    "title": "Buscar Computadores",
+    "bytes": 9312,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycby8WBaWWAnXmBQNnKcRolzpC9zTYs5E0WTtv4AHrwycRlGboHoNZetBuuT-zxwbLHJMtQ/exec"
+    ],
+    "actions": [
+      "buscarComputador",
+      "obtenerComputadores"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "buscar_dpf.html",
+    "title": "Taller · DPF OFF — Buscar",
+    "bytes": 8140,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbyScUv0nR_tygfa-Xxcl-pHjXLxVgGxR8xilsIKzGTf7B9YSivp6w7cbF-yPGOiabCWvg/exec"
+    ],
+    "actions": [
+      "search"
+    ],
+    "scripts": [
+      "https://vercel.live/_next-live/feedback/feedback.js"
+    ]
+  },
+  {
+    "file": "buscar_informe.html",
+    "title": "Buscar Informes por Patente",
+    "bytes": 21000,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbylWprbcHvUITXljajbJYO1pxGJ_nGtubA8NOjI-dKuoB6GRklwksrqUcS64fX-_N3a/exec"
+    ],
+    "actions": [
+      "buscarPorPatente"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "calculadora.html",
+    "title": "Calculadora de Ganancia · Lubricentro",
+    "bytes": 3267,
+    "endpoints": [],
+    "actions": [],
+    "scripts": []
+  },
+  {
+    "file": "checklist.html",
+    "title": "Cambio de Aceite · Taller",
+    "bytes": 5667,
+    "endpoints": [],
+    "actions": [],
+    "scripts": []
+  },
+  {
+    "file": "cliente.html",
+    "title": "Modo Cliente - El Señor del Scanner",
+    "bytes": 7134,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbzRvSulgNyjFEU603UqceOi3F_E_9OLeg3zKX8Yrrw3iIZcszsZZuEmJUabYKRFERa_3g/exec"
+    ],
+    "actions": [],
+    "scripts": []
+  },
+  {
+    "file": "clientes_turno.html",
+    "title": "Recepción de Clientes",
+    "bytes": 27857,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbyb77dIrFR3nRCVhAi-8iU_69zfUGhrI-W3VmSFpruqd369qq80ciE7zKq_7nxyWIfzPA/exec"
+    ],
+    "actions": [
+      "guardarTokenFCM",
+      "enviarPushReal",
+      "agregarCliente",
+      "eliminarPrimero",
+      "obtenerClientes",
+      "ping"
+    ],
+    "scripts": [
+      "https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js",
+      "https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js"
+    ]
+  },
+  {
+    "file": "computador.html",
+    "title": "Registrar Computadora",
+    "bytes": 8909,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycby8WBaWWAnXmBQNnKcRolzpC9zTYs5E0WTtv4AHrwycRlGboHoNZetBuuT-zxwbLHJMtQ/exec"
+    ],
+    "actions": [
+      "agregarComputador"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "dpf_anadir.html",
+    "title": "Taller · DPF OFF — Añadir",
+    "bytes": 7434,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbyScUv0nR_tygfa-Xxcl-pHjXLxVgGxR8xilsIKzGTf7B9YSivp6w7cbF-yPGOiabCWvg/exec"
+    ],
+    "actions": [],
+    "scripts": [
+      "https://vercel.live/_next-live/feedback/feedback.js"
+    ]
+  },
+  {
+    "file": "dpf_off.html",
+    "title": "Taller · Panel DPF OFF & Computadores",
+    "bytes": 14934,
+    "endpoints": [],
+    "actions": [],
+    "scripts": []
+  },
+  {
+    "file": "editar_autos.html",
+    "title": "✏️ Editar Visitas · Vehículos | Walter Uriol",
+    "bytes": 25036,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbzSaY3CT2xdA2hWdbnp8ojsID42J9qOs-Z1cGs2zIU7cpjt1RsAF8y_Ms5aSfUvsk4XMQ/exec"
+    ],
+    "actions": [
+      "editarvisita"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "editar_inventario.html",
+    "title": "✏️ Editar Inventario · Aceites",
+    "bytes": 7032,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbwCQdiDoUdNuWR-hggszLB95zW6VqStNgjOn9-oSBErXV9zMSiFyg6VXtdEuXWQA4hm3g/exec"
+    ],
+    "actions": [],
+    "scripts": []
+  },
+  {
+    "file": "estado.html",
+    "title": "Actualizar Estado del Vehículo",
+    "bytes": 7874,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbylWprbcHvUITXljajbJYO1pxGJ_nGtubA8NOjI-dKuoB6GRklwksrqUcS64fX-_N3a/exec"
+    ],
+    "actions": [],
+    "scripts": []
+  },
+  {
+    "file": "gestion_autos.html",
+    "title": "Gestor de Vehículos",
+    "bytes": 15679,
+    "endpoints": [],
+    "actions": [],
+    "scripts": []
+  },
+  {
+    "file": "index.html",
+    "title": "Panel Principal",
+    "bytes": 26056,
+    "endpoints": [],
+    "actions": [],
+    "scripts": [
+      "https://vercel.live/_next-live/feedback/feedback.js"
+    ]
+  },
+  {
+    "file": "informes.html",
+    "title": "Informe de Diagnóstico",
+    "bytes": 81469,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbylWprbcHvUITXljajbJYO1pxGJ_nGtubA8NOjI-dKuoB6GRklwksrqUcS64fX-_N3a/exec"
+    ],
+    "actions": [
+      "obtenerSiguienteOT",
+      "buscarPorPatente",
+      "guardar_informe"
+    ],
+    "scripts": [
+      "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+    ]
+  },
+  {
+    "file": "informe_dl.html",
+    "title": "Informe de Diagnóstico",
+    "bytes": 7150,
+    "endpoints": [],
+    "actions": [],
+    "scripts": [
+      "https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+    ]
+  },
+  {
+    "file": "inventario.html",
+    "title": "📦 Inventario · Aceites",
+    "bytes": 6038,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbwCQdiDoUdNuWR-hggszLB95zW6VqStNgjOn9-oSBErXV9zMSiFyg6VXtdEuXWQA4hm3g/exec"
+    ],
+    "actions": [],
+    "scripts": []
+  },
+  {
+    "file": "panel_clientes.html",
+    "title": "Taller · Reloj + Clima + Turnos",
+    "bytes": 15335,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbx9IohpNqpxDdqTHrsNqa8gBzwn9w3CHC53JyubyXir6vIqf2LO1SBFxo0AMNVuMPAO8A/exec"
+    ],
+    "actions": [
+      "obtenerClientes"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "reportes.html",
+    "title": "Reportes · Aceite",
+    "bytes": 2881,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbx2y_JLxDmrfAwyJMKH5mVVDN1rQPZpx95OBXLOexFrLYdz9-vxFKKktjO1-2r2IM2b-g/exec"
+    ],
+    "actions": [],
+    "scripts": []
+  },
+  {
+    "file": "tarjeta-virtual.html",
+    "title": "Tarjeta virtual",
+    "bytes": 9022,
+    "endpoints": [],
+    "actions": [],
+    "scripts": [
+      "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"
+    ]
+  },
+  {
+    "file": "trabajadores.html",
+    "title": "👷 Trabajadores · Aceite",
+    "bytes": 3249,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbzidXZ0j8yePDr4gASEdHRS1kFl_FcgKaVLkg8M20vp4Cd7j7ql7fKPu-Jx0zKQa4hx2A/exec"
+    ],
+    "actions": [
+      "a"
+    ],
+    "scripts": []
+  },
+  {
+    "file": "ventas.html",
+    "title": "Registrar Venta · Aceite",
+    "bytes": 5649,
+    "endpoints": [
+      "https://script.google.com/macros/s/AKfycbx2y_JLxDmrfAwyJMKH5mVVDN1rQPZpx95OBXLOexFrLYdz9-vxFKKktjO1-2r2IM2b-g/exec"
+    ],
+    "actions": [],
+    "scripts": []
+  }
+]

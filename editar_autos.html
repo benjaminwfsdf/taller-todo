@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="theme-color" content="#000000">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="img/scanner.png">
   <title>✏️ Editar Visitas · Vehículos | Walter Uriol</title>
   <style>
@@ -366,6 +366,10 @@
       margin: 4px 0;
     }
   </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
 </head>
 <body>
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
@@ -677,17 +681,17 @@
           ? '<span class="badge-listo">LISTO</span>'
           : estado.toUpperCase() === "REPARACIÓN" 
             ? '<span class="badge-reparacion">REPARACIÓN</span>'
-            : estado;
+            : Taller.escape(estado);
         
         tr.innerHTML = `
           <td>${v._fila}</td>
           <td>${formatearFecha(v["Fecha"])}</td>
-          <td>${v["OrdenTrabajo"] || ""}</td>
-          <td>${v["Nombre"] || ""}</td>
-          <td><strong>${v["Patente"] || ""}</strong></td>
+          <td>${Taller.escape(v["OrdenTrabajo"] || "")}</td>
+          <td>${Taller.escape(v["Nombre"] || "")}</td>
+          <td><strong>${Taller.escape(v["Patente"] || "")}</strong></td>
           <td>${badge}</td>
-          <td>${v["Detalle Estado"] || ""}</td>
-          <td>${v["Kilometraje"] || ""}</td>
+          <td>${Taller.escape(v["Detalle Estado"] || "")}</td>
+          <td>${Taller.escape(v["Kilometraje"] || "")}</td>
         `;
         
         tr.addEventListener("click", () => cargarEnFormulario(v));

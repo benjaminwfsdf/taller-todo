@@ -29,6 +29,11 @@
       margin-bottom:8px;
     }
   </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 <body>
   <div class="topbar">💰 Registrar Venta</div>
@@ -57,14 +62,7 @@
 
 <script type="module">
 const BASE_URL = "https://script.google.com/macros/s/AKfycbx2y_JLxDmrfAwyJMKH5mVVDN1rQPZpx95OBXLOexFrLYdz9-vxFKKktjO1-2r2IM2b-g/exec";
-const api = async (action, payload={})=>{
-  const res = await fetch(BASE_URL,{
-    method:"POST",
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify({action,payload})
-  });
-  return res.json();
-};
+const api=async(action,payload={})=>{try{return await Taller.request(BASE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,payload:payload})});}catch(error){return {ok:false,error:error.message};}};
 
 const $=id=>document.getElementById(id);
 let trabajadores=[], productos=[];
@@ -76,12 +74,12 @@ function renderProductos(lista){
   $('producto').innerHTML =
     '<option value="">Selecciona producto</option>' +
     lista.filter(p=>p.activo).map(p=>`
-      <option value="${p.id}"
-        data-sku="${p.sku}"
+      <option value="${Taller.escape(p.id)}"
+        data-sku="${Taller.escape(p.sku)}"
         data-precio="${p.precio_unit}"
         data-costo="${p.costo_unit}"
-        data-categoria="${p.categoria}">
-        ${p.nombre} — ${p.categoria} (Stock: ${p.stock})
+        data-categoria="${Taller.escape(p.categoria)}">
+        ${Taller.escape(p.nombre)} — ${Taller.escape(p.categoria)} (Stock: ${Taller.escape(p.stock)})
       </option>
     `).join('');
 }
@@ -99,7 +97,7 @@ async function cargar(){
   $('trabajador').innerHTML =
     '<option value="">Selecciona trabajador</option>' +
     trabajadores.filter(x=>x.activo)
-      .map(x=>`<option value="${x.id}">${x.nombre}</option>`).join('');
+      .map(x=>`<option value="${Taller.escape(x.id)}">${Taller.escape(x.nombre)}</option>`).join('');
 
   renderProductos(productos);
 }
@@ -138,6 +136,7 @@ $('producto').addEventListener('change',()=>{
    GUARDAR VENTA
 ============================ */
 $('btnGuardar').addEventListener('click',async()=>{
+  if($('btnGuardar').disabled)return;
   const p = $('producto').selectedOptions[0];
   const pid = $('producto').value;
   const t = $('trabajador').value;
@@ -145,7 +144,7 @@ $('btnGuardar').addEventListener('click',async()=>{
   if(!pid || !t) return alert('Selecciona trabajador y producto');
 
   const qty = Number($('qty').value || 0);
-  if(qty <= 0) return alert('Cantidad inválida');
+  if(!Number.isFinite(qty) || qty <= 0) return alert('Cantidad inválida');
 
   const cliente = $('cliente').value.trim();
 
@@ -161,7 +160,9 @@ $('btnGuardar').addEventListener('click',async()=>{
     cliente
   };
 
+  $('btnGuardar').disabled=true;
   const r = await api('addSale', body);
+  $('btnGuardar').disabled=false;
   if(!r.ok) return alert('Error: ' + r.error);
 
   const res = $('res');
@@ -178,7 +179,7 @@ $('btnGuardar').addEventListener('click',async()=>{
   $('producto').selectedIndex=0;
   $('precio').value='';
   $('buscarProducto').value='';
-  renderProductos(productos);
+  await cargar();
 });
 
 cargar();

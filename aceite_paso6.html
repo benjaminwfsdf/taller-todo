@@ -26,6 +26,11 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 .btn:hover{background:var(--brand)}
 .btn:disabled{opacity:.6}
 </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 
 <body>
@@ -59,65 +64,9 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 
-<script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxP5-MkY-L3B1Wm5hB9fQCmRfeJTEi84p-FlAWcVuNZSi109cH8bf349-R4wed7EX5b0w/exec";
-const id = sessionStorage.getItem("aceite_id");
 
-if(!id){
-  alert("Sesión perdida");
-  location.href="aceite_nuevo.html";
-}
 
-function toBase64(file){
-  return new Promise(resolve=>{
-    const r = new FileReader();
-    r.onload = ()=>resolve(r.result.split(",")[1]);
-    r.readAsDataURL(file);
-  });
-}
-
-function post(payload){
-  return fetch(API_URL,{
-    method:"POST",
-    body: JSON.stringify(payload)
-  });
-}
-
-async function guardar(){
-
-  if(!(motor.checked && luz.checked && fugas.checked && nivel.checked)){
-    error.style.display="block";
-    return;
-  }
-
-  const btn = document.querySelector(".btn");
-  btn.disabled = true;
-  btn.innerText = "Finalizando…";
-
-  // 1️⃣ Guardar checklist
-  await post({
-    action: "actualizar_servicio",
-    id_servicio: id,
-    p6_motor_ok: "SI",
-    p6_testigo_aceite_ok: "SI",
-    p6_sin_fugas: "SI",
-    p6_nivel_final_ok: "SI"
-  });
-
-  // 2️⃣ Guardar foto final (si existe)
-  if(fotoFinal.files.length){
-    const base64 = await toBase64(fotoFinal.files[0]);
-    await post({
-      action: "subir_foto_paso6",
-      id_servicio: id,
-      foto_final: base64
-    });
-  }
-
-  // 3️⃣ Cierre
-  location.href="aceite_cierre.html";
-}
-</script>
-
+<script>window.OIL_CONFIG={"step":6,"endpoint":"https://script.google.com/macros/s/AKfycbxP5-MkY-L3B1Wm5hB9fQCmRfeJTEi84p-FlAWcVuNZSi109cH8bf349-R4wed7EX5b0w/exec","detailEndpoint":"https://script.google.com/macros/s/AKfycbwixg2mzNGSSwebf3I-YknTYVBj3iBaQx0O6F7vU2jtjKI2oDsWSa7rCOMzt3V0y-oYaA/exec"};</script>
+<script defer src="assets/oil.js"></script>
 </body>
 </html>

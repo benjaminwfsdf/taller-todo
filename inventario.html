@@ -87,6 +87,11 @@ th,td{
   gap:10px;
 }
 </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 
 <body>
@@ -199,13 +204,13 @@ function render(list){
   list.forEach(p=>{
     tb.innerHTML+=`
     <tr>
-      <td>${p.id}</td>
-      <td>${p.sku||'-'}</td>
-      <td>${p.nombre}</td>
-      <td>${p.categoria||'-'}</td>
+      <td>${Taller.escape(p.id)}</td>
+      <td>${Taller.escape(p.sku||'-')}</td>
+      <td>${Taller.escape(p.nombre)}</td>
+      <td>${Taller.escape(p.categoria||'-')}</td>
       <td>${p.precio_unit.toLocaleString('es-CL')}</td>
       <td>${p.costo_unit.toLocaleString('es-CL')}</td>
-      <td>${p.stock}</td>
+      <td>${Taller.escape(p.stock)}</td>
       <td>${p.activo ? '<span class="badge ok">Activo</span>' : '<span class="badge off">Inactivo</span>'}</td>
     </tr>`;
   });
@@ -216,14 +221,15 @@ function filtrar(){
   const q=$('buscar').value.toUpperCase();
 
   render(productos.filter(p=>
-    p.nombre.toUpperCase().includes(q) ||
-    p.sku.toUpperCase().includes(q) ||
-    p.categoria.toUpperCase().includes(q)
+    String(p.nombre || '').toUpperCase().includes(q) ||
+    String(p.sku || '').toUpperCase().includes(q) ||
+    String(p.categoria || '').toUpperCase().includes(q)
   ));
 }
 
 /* ➕ AGREGAR PRODUCTO */
 async function agregar(){
+  const [costo,precio,stock,sku,nombre,categoria,aplicacion]=['costo','precio','stock','sku','nombre','categoria','aplicacion'].map($);
 
   // limpiar puntos antes de enviar
   const costoNum = Number(costo.value.replace(/\./g,"").replace(",","."));
@@ -241,6 +247,7 @@ async function agregar(){
   };
 
   if(!item.nombre) return alert('Debe ingresar un nombre');
+  if(![costoNum,precioNum,stockNum].every(n=>Number.isFinite(n)&&n>=0)) return alert('Costo, precio y stock deben ser números iguales o mayores a cero.');
 
   const r = await api('addInventory',{item});
   if(!r.ok) return alert('Error: '+r.error);
@@ -252,5 +259,6 @@ async function agregar(){
 cargar();
 </script>
 
+<script>addEventListener('DOMContentLoaded',()=>{["agregar"].forEach(name=>{const original=window[name];if(typeof original!=='function')return;window[name]=async function(...args){return Taller.exclusive(name,async()=>{const buttons=[...document.querySelectorAll('button')];const states=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{return await original.apply(this,args);}catch(error){Taller.notify(error.message||'No se pudo completar la operación.');}finally{buttons.forEach((b,i)=>b.disabled=states[i]);}});};});});</script>
 </body>
 </html>

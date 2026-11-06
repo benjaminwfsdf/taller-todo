@@ -103,6 +103,10 @@
       background: rgba(0,0,0,0.2);
     }
   </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
 </head>
 
 <body>
@@ -155,7 +159,8 @@
     </div>
   </div>
 
-  <script>
+  
+<script>
     // URL de la API de Google Apps Script (la misma que usas en el otro formulario)
     const API_URL = "https://script.google.com/macros/s/AKfycbylWprbcHvUITXljajbJYO1pxGJ_nGtubA8NOjI-dKuoB6GRklwksrqUcS64fX-_N3a/exec";
     const CACHE_KEY = 'ultima_ot_cache_vehiculos';
@@ -372,7 +377,7 @@
 
       try {
         // Enviar datos a la API
-        const response = await fetch(API_URL, {
+        const response = await Taller.sendLegacy(API_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
@@ -401,7 +406,7 @@
       } catch (error) {
         console.error('Error guardando vehículo:', error);
         
-        alert(`⚠️ Error de conexión\n\nVehículo listo para guardar:\nOT: ${otParaGuardar}\nPatente: ${datos.patente}\n\nPor favor, inténtalo nuevamente.`);
+        alert(`⚠️ ${error.message}\n\nVehículo pendiente de confirmación:\nOT: ${otParaGuardar}\nPatente: ${datos.patente}\n\nConsulta el historial antes de repetir; el servidor podría haberlo recibido.`);
         
         // Guardar pendiente en localStorage
         const pendientes = JSON.parse(localStorage.getItem('pendientes_guardar_vehiculos') || '[]');
@@ -436,64 +441,9 @@
       }, 2000);
     });
     
-    // Script para manejar enlaces en PWA
-    (function () {
-      const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-      if (!isStandalone) return;
-
-      const EXTERN = new Set([
-        'https://www.patentechile.com/',
-        'https://taller-todo.vercel.app/informes.html',
-        'https://taller-todo.vercel.app/buscador_averias.html'
-      ]);
-
-      const toURL = (h) => { try { return new URL(h, location.href); } catch { return null; } };
-      const sameOrigin = (u) => u && u.origin === location.origin;
-      const fileName = (u) => u ? u.pathname.split('/').pop() : '';
-      const go = (u) => location.assign(u.pathname + u.search + u.hash);
-
-      // 1) Enlaces <a>: internos -> misma ventana
-      document.addEventListener('click', (e) => {
-        const a = e.target.closest('a[href]'); if (!a) return;
-        if (a.hasAttribute('download') || a.href.startsWith('mailto:') || a.href.startsWith('tel:')) return;
-        const u = toURL(a.getAttribute('href')); if (!u) return;
-
-        const isExternalWhitelisted = EXTERN.has(u.href) || EXTERN.has(fileName(u));
-
-        if (sameOrigin(u) && !isExternalWhitelisted) {
-          e.preventDefault();
-          go(u);
-        }
-      }, true);
-
-      // 2) window.open internos -> misma ventana
-      const _open = window.open;
-      window.open = function (url, target, features) {
-        const u = toURL(url);
-        const isExternalWhitelisted = EXTERN.has(u?.href) || EXTERN.has(fileName(u));
-        if (sameOrigin(u) && !isExternalWhitelisted) {
-          go(u);
-          return null;
-        }
-        return _open.call(window, url, target, features);
-      };
-
-      // 3) Formularios internos -> _self
-      document.addEventListener('submit', (e) => {
-        const f = e.target;
-        if (!(f && f.tagName === 'FORM')) return;
-        const u = toURL(f.getAttribute('action') || location.href);
-        if (sameOrigin(u)) f.target = '_self';
-      }, true);
-
-      // 4) Limpieza: quitar _blank internos
-      document.querySelectorAll('a[target="_blank"]').forEach((a) => {
-        const u = toURL(a.getAttribute('href'));
-        const isExternalWhitelisted = EXTERN.has(u?.href) || EXTERN.has(fileName(u));
-        if (sameOrigin(u) && !isExternalWhitelisted) a.removeAttribute('target');
-      });
-    })();
-  </script>
+</script>
+<script>addEventListener('DOMContentLoaded',()=>{["guardarVehiculo"].forEach(name=>{const original=window[name];if(typeof original!=='function')return;window[name]=async function(...args){return Taller.exclusive(name,async()=>{const buttons=[...document.querySelectorAll('button')];const states=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{return await original.apply(this,args);}catch(error){Taller.notify(error.message||'No se pudo completar la operación.');}finally{buttons.forEach((b,i)=>b.disabled=states[i]);}});};});});</script>
+<script src="pwa-standalone.js"></script>
 </body>
 </html>
-<script async data-explicit-opt-in="true" data-cookie-opt-in="true" data-deployment-id="dpl_7tTT1aVeHkTeKR6zomh4j7C3hxFK" src="https://vercel.live/_next-live/feedback/feedback.js"></script>
+

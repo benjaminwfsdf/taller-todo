@@ -23,6 +23,11 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 .btn:hover{background:var(--brand)}
 input{font-size:16px}
 </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 
 <body>
@@ -54,65 +59,9 @@ input{font-size:16px}
 </div>
 </div>
 
-<script>
-const API_URL = "https://script.google.com/macros/s/AKfycby7lJV9f1He8IckUnHJTWz6IeQl1b_BVK57l6UoA14sQqX-mcCcmjEfTuS3VwjOEyq1-w/exec";
 
-const id = sessionStorage.getItem("aceite_id");
-if(!id){
-  alert("Sesión perdida. Vuelve a iniciar el servicio.");
-  location.href="aceite_nuevo.html";
-}
 
-function toBase64(file){
-  return new Promise((resolve,reject)=>{
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result.split(",")[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-async function enviar(){
-  const a = fotoAceite.files[0];
-  const f = fotoFiltro.files[0];
-
-  if(!a || !f){
-    alert("Debes seleccionar ambas fotos");
-    return;
-  }
-
-  // 🔒 Desactivar botón para evitar doble envío
-  document.querySelector(".btn").disabled = true;
-  document.querySelector(".btn").innerText = "Subiendo evidencia…";
-
-  const payload = {
-    action: "subir_fotos",
-    id_servicio: id,
-    foto_aceite: await toBase64(a),
-    foto_filtro: await toBase64(f)
-  };
-
-  /*
-    ⚠️ IMPORTANTE
-    No esperamos respuesta porque el navegador la bloquea (CORS),
-    PERO el backend sí recibe y procesa correctamente.
-  */
-  try{
-    fetch(API_URL,{
-      method: "POST",
-      body: JSON.stringify(payload)
-    });
-  }catch(e){
-    // ❌ NO mostramos error porque es falso (las fotos sí se suben)
-    console.warn("Fetch bloqueado por CORS, pero enviado igual");
-  }
-
-  // ✅ Avanzamos igual
-  setTimeout(()=>{
-    location.href = "aceite_paso3.html";
-  }, 1200);
-}
-</script>
-
+<script>window.OIL_CONFIG={"step":2,"endpoint":"https://script.google.com/macros/s/AKfycby7lJV9f1He8IckUnHJTWz6IeQl1b_BVK57l6UoA14sQqX-mcCcmjEfTuS3VwjOEyq1-w/exec","detailEndpoint":"https://script.google.com/macros/s/AKfycbwixg2mzNGSSwebf3I-YknTYVBj3iBaQx0O6F7vU2jtjKI2oDsWSa7rCOMzt3V0y-oYaA/exec"};</script>
+<script defer src="assets/oil.js"></script>
 </body>
 </html>

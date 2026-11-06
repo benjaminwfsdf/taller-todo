@@ -1,0 +1,803 @@
+{
+  "report": [
+    {
+      "file": "aceite.html",
+      "width": 1440,
+      "title": "Aceite - Panel Principal",
+      "scroll": 1440,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_buscar.html",
+      "width": 1440,
+      "title": "Buscar cambios de aceite",
+      "scroll": 1440,
+      "heading": "🔍 Buscar cambios de aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_cierre.html",
+      "width": 1440,
+      "title": "Cierre · Cambio de Aceite",
+      "scroll": 1425,
+      "heading": "🧾 Cierre del servicio",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_detalle.html",
+      "width": 1440,
+      "title": "Historial interno completo",
+      "scroll": 1440,
+      "heading": "🧠 HISTORIAL INTERNO COMPLETO",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_nuevo.html",
+      "width": 1440,
+      "title": "Nuevo Cambio de Aceite",
+      "scroll": 1425,
+      "heading": "🛢️ Nuevo Cambio de Aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso1.html",
+      "width": 1440,
+      "title": "Paso 1 · Verificación previa",
+      "scroll": 1425,
+      "heading": "🛢️ Paso 1 · Verificación previa",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso2.html",
+      "width": 1440,
+      "title": "Paso 2 · Evidencia",
+      "scroll": 1425,
+      "heading": "📸 Paso 2 · Evidencia obligatoria",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso3.html",
+      "width": 1440,
+      "title": "Paso 3 · Drenaje",
+      "scroll": 1425,
+      "heading": "🛢️ Paso 3 · Drenaje del aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso4.html",
+      "width": 1440,
+      "title": "Paso 4 · Filtro de aceite",
+      "scroll": 1425,
+      "heading": "🛢️ Paso 4 · Cambio de filtro",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso5.html",
+      "width": 1440,
+      "title": "Paso 5 · Relleno de aceite",
+      "scroll": 1425,
+      "heading": "🛢️ Paso 5 · Relleno de aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso6.html",
+      "width": 1440,
+      "title": "Paso 6 · Verificación final",
+      "scroll": 1425,
+      "heading": "🔍 Paso 6 · Verificación final",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_publico.html",
+      "width": 1440,
+      "title": "Registro de Servicio",
+      "scroll": 1440,
+      "heading": "🛢️ Registro de Cambio de Aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_recordatorios.html",
+      "width": 1440,
+      "title": "Recordatorios · Cambio de Aceite",
+      "scroll": 1440,
+      "heading": "⏰ Recordatorios de Cambio de Aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "agregar.html",
+      "width": 1440,
+      "title": "Agregar Vehículo",
+      "scroll": 1440,
+      "heading": "Agregar Vehículo",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscador_averias.html",
+      "width": 1440,
+      "title": "Asistente del Taller",
+      "scroll": 1440,
+      "heading": "🏎️ Buscador de Códigos OBD2",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscar.html",
+      "width": 1440,
+      "title": "Buscar Vehículo",
+      "scroll": 1440,
+      "heading": "Buscar Vehículo",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscar_aplicacion.html",
+      "width": 1440,
+      "title": "🔎 Buscar por auto · Aceites",
+      "scroll": 1440,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscar_computadores.html",
+      "width": 1440,
+      "title": "Buscar Computadores",
+      "scroll": 1440,
+      "heading": "Buscar Computadores",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscar_dpf.html",
+      "width": 1440,
+      "title": "Taller · DPF OFF — Buscar",
+      "scroll": 1440,
+      "heading": "DPF OFF · Buscar",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscar_informe.html",
+      "width": 1440,
+      "title": "Buscar Informes por Patente",
+      "scroll": 1440,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "calculadora.html",
+      "width": 1440,
+      "title": "Calculadora de Ganancia · Lubricentro",
+      "scroll": 1440,
+      "heading": "💰 Calculadora de Ganancia",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "checklist.html",
+      "width": 1440,
+      "title": "Cambio de Aceite · Taller",
+      "scroll": 1440,
+      "heading": "🛢️ Módulo Cambio de Aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "cliente.html",
+      "width": 1440,
+      "title": "Modo Cliente - El Señor del Scanner",
+      "scroll": 1440,
+      "heading": "WWW.ELSEÑORDELOSESCANER.CL",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "clientes_turno.html",
+      "width": 1440,
+      "title": "Recepción de Clientes",
+      "scroll": 1425,
+      "heading": "Recepción y Turnos",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "computador.html",
+      "width": 1440,
+      "title": "Registrar Computadora",
+      "scroll": 1425,
+      "heading": "Registrar Computadora de Auto",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "dpf_anadir.html",
+      "width": 1440,
+      "title": "Taller · DPF OFF — Añadir",
+      "scroll": 1440,
+      "heading": "DPF OFF · Añadir / Editar",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "dpf_off.html",
+      "width": 1440,
+      "title": "Taller · Panel DPF OFF & Computadores",
+      "scroll": 1440,
+      "heading": "Panel DPF OFF & Computadores",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "editar_autos.html",
+      "width": 1440,
+      "title": "✏️ Editar Visitas · Vehículos | Walter Uriol",
+      "scroll": 1440,
+      "heading": "✏️ Editar Visitas de Vehículos",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "editar_inventario.html",
+      "width": 1440,
+      "title": "✏️ Editar Inventario · Aceites",
+      "scroll": 1440,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "estado.html",
+      "width": 1440,
+      "title": "Actualizar Estado del Vehículo",
+      "scroll": 1440,
+      "heading": "Actualizar Estado del Vehículo",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "gestion_autos.html",
+      "width": 1440,
+      "title": "Gestor de Vehículos",
+      "scroll": 1440,
+      "heading": "GESTOR DE VEHÍCULOS",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "index.html",
+      "width": 1440,
+      "title": "Panel principal · El Señor de los Escáner",
+      "scroll": 1425,
+      "heading": "Todo listo para trabajar.",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "informes.html",
+      "width": 1440,
+      "title": "Informe de Diagnóstico",
+      "scroll": 1436,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "informe_dl.html",
+      "width": 1440,
+      "title": "Informe de Diagnóstico",
+      "scroll": 1440,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "inventario.html",
+      "width": 1440,
+      "title": "📦 Inventario · Aceites",
+      "scroll": 1440,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "offline.html",
+      "width": 1440,
+      "title": "Sin conexión · Taller",
+      "scroll": 1440,
+      "heading": "No pudimos abrir esta pantalla.",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "panel_clientes.html",
+      "width": 1440,
+      "title": "Taller · Reloj + Clima + Turnos",
+      "scroll": 1440,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "reportes.html",
+      "width": 1440,
+      "title": "Reportes · Aceite",
+      "scroll": 1440,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "tarjeta-virtual.html",
+      "width": 1440,
+      "title": "Tarjeta virtual",
+      "scroll": 1440,
+      "heading": "TARJETA VIRTUAL",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "trabajadores.html",
+      "width": 1440,
+      "title": "👷 Trabajadores · Aceite",
+      "scroll": 1440,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "ventas.html",
+      "width": 1440,
+      "title": "Registrar Venta · Aceite",
+      "scroll": 1440,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite.html",
+      "width": 390,
+      "title": "Aceite - Panel Principal",
+      "scroll": 390,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_buscar.html",
+      "width": 390,
+      "title": "Buscar cambios de aceite",
+      "scroll": 390,
+      "heading": "🔍 Buscar cambios de aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_cierre.html",
+      "width": 390,
+      "title": "Cierre · Cambio de Aceite",
+      "scroll": 390,
+      "heading": "🧾 Cierre del servicio",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_detalle.html",
+      "width": 390,
+      "title": "Historial interno completo",
+      "scroll": 390,
+      "heading": "🧠 HISTORIAL INTERNO COMPLETO",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_nuevo.html",
+      "width": 390,
+      "title": "Nuevo Cambio de Aceite",
+      "scroll": 390,
+      "heading": "🛢️ Nuevo Cambio de Aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso1.html",
+      "width": 390,
+      "title": "Paso 1 · Verificación previa",
+      "scroll": 390,
+      "heading": "🛢️ Paso 1 · Verificación previa",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso2.html",
+      "width": 390,
+      "title": "Paso 2 · Evidencia",
+      "scroll": 390,
+      "heading": "📸 Paso 2 · Evidencia obligatoria",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso3.html",
+      "width": 390,
+      "title": "Paso 3 · Drenaje",
+      "scroll": 390,
+      "heading": "🛢️ Paso 3 · Drenaje del aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso4.html",
+      "width": 390,
+      "title": "Paso 4 · Filtro de aceite",
+      "scroll": 390,
+      "heading": "🛢️ Paso 4 · Cambio de filtro",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso5.html",
+      "width": 390,
+      "title": "Paso 5 · Relleno de aceite",
+      "scroll": 390,
+      "heading": "🛢️ Paso 5 · Relleno de aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_paso6.html",
+      "width": 390,
+      "title": "Paso 6 · Verificación final",
+      "scroll": 390,
+      "heading": "🔍 Paso 6 · Verificación final",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_publico.html",
+      "width": 390,
+      "title": "Registro de Servicio",
+      "scroll": 390,
+      "heading": "🛢️ Registro de Cambio de Aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "aceite_recordatorios.html",
+      "width": 390,
+      "title": "Recordatorios · Cambio de Aceite",
+      "scroll": 390,
+      "heading": "⏰ Recordatorios de Cambio de Aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "agregar.html",
+      "width": 390,
+      "title": "Agregar Vehículo",
+      "scroll": 390,
+      "heading": "Agregar Vehículo",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscador_averias.html",
+      "width": 390,
+      "title": "Asistente del Taller",
+      "scroll": 390,
+      "heading": "🏎️ Buscador de Códigos OBD2",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscar.html",
+      "width": 390,
+      "title": "Buscar Vehículo",
+      "scroll": 390,
+      "heading": "Buscar Vehículo",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscar_aplicacion.html",
+      "width": 390,
+      "title": "🔎 Buscar por auto · Aceites",
+      "scroll": 390,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscar_computadores.html",
+      "width": 390,
+      "title": "Buscar Computadores",
+      "scroll": 390,
+      "heading": "Buscar Computadores",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscar_dpf.html",
+      "width": 390,
+      "title": "Taller · DPF OFF — Buscar",
+      "scroll": 390,
+      "heading": "DPF OFF · Buscar",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "buscar_informe.html",
+      "width": 390,
+      "title": "Buscar Informes por Patente",
+      "scroll": 390,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "calculadora.html",
+      "width": 390,
+      "title": "Calculadora de Ganancia · Lubricentro",
+      "scroll": 390,
+      "heading": "💰 Calculadora de Ganancia",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "checklist.html",
+      "width": 390,
+      "title": "Cambio de Aceite · Taller",
+      "scroll": 390,
+      "heading": "🛢️ Módulo Cambio de Aceite",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "cliente.html",
+      "width": 395,
+      "title": "Modo Cliente - El Señor del Scanner",
+      "scroll": 395,
+      "heading": "WWW.ELSEÑORDELOSESCANER.CL",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "clientes_turno.html",
+      "width": 390,
+      "title": "Recepción de Clientes",
+      "scroll": 390,
+      "heading": "Recepción y Turnos",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "computador.html",
+      "width": 390,
+      "title": "Registrar Computadora",
+      "scroll": 390,
+      "heading": "Registrar Computadora de Auto",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "dpf_anadir.html",
+      "width": 390,
+      "title": "Taller · DPF OFF — Añadir",
+      "scroll": 390,
+      "heading": "DPF OFF · Añadir / Editar",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "dpf_off.html",
+      "width": 390,
+      "title": "Taller · Panel DPF OFF & Computadores",
+      "scroll": 390,
+      "heading": "Panel DPF OFF & Computadores",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "editar_autos.html",
+      "width": 390,
+      "title": "✏️ Editar Visitas · Vehículos | Walter Uriol",
+      "scroll": 390,
+      "heading": "✏️ Editar Visitas de Vehículos",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "editar_inventario.html",
+      "width": 390,
+      "title": "✏️ Editar Inventario · Aceites",
+      "scroll": 390,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "estado.html",
+      "width": 390,
+      "title": "Actualizar Estado del Vehículo",
+      "scroll": 390,
+      "heading": "Actualizar Estado del Vehículo",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "gestion_autos.html",
+      "width": 390,
+      "title": "Gestor de Vehículos",
+      "scroll": 390,
+      "heading": "GESTOR DE VEHÍCULOS",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "index.html",
+      "width": 390,
+      "title": "Panel principal · El Señor de los Escáner",
+      "scroll": 390,
+      "heading": "Todo listo para trabajar.",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "informes.html",
+      "width": 794,
+      "title": "Informe de Diagnóstico",
+      "scroll": 794,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "informe_dl.html",
+      "width": 435,
+      "title": "Informe de Diagnóstico",
+      "scroll": 435,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "inventario.html",
+      "width": 390,
+      "title": "📦 Inventario · Aceites",
+      "scroll": 390,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "offline.html",
+      "width": 390,
+      "title": "Sin conexión · Taller",
+      "scroll": 390,
+      "heading": "No pudimos abrir esta pantalla.",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "panel_clientes.html",
+      "width": 390,
+      "title": "Taller · Reloj + Clima + Turnos",
+      "scroll": 390,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "reportes.html",
+      "width": 390,
+      "title": "Reportes · Aceite",
+      "scroll": 390,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "tarjeta-virtual.html",
+      "width": 390,
+      "title": "Tarjeta virtual",
+      "scroll": 390,
+      "heading": "TARJETA VIRTUAL",
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "trabajadores.html",
+      "width": 390,
+      "title": "👷 Trabajadores · Aceite",
+      "scroll": 390,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    },
+    {
+      "file": "ventas.html",
+      "width": 390,
+      "title": "Registrar Venta · Aceite",
+      "scroll": 390,
+      "errors": [],
+      "body": true,
+      "runtimeErrors": []
+    }
+  ],
+  "blockedRequests": 44
+}

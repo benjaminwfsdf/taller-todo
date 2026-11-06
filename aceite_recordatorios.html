@@ -51,6 +51,11 @@ input{
 .link{color:#9fd0ff;cursor:pointer;font-weight:700;text-decoration:underline}
 .muted{color:var(--muted)}
 </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 
 <body>
@@ -110,7 +115,8 @@ async function buscar(){
   const box=document.getElementById("resultados");
   box.style.display="block";
 
-  if(!r||!r.length){
+  if(!Array.isArray(r)) throw new Error("Respuesta inesperada del servidor");
+  if(!r.length){
     box.innerHTML="<div class='muted'>Sin registros</div>";
     return;
   }
@@ -127,8 +133,8 @@ async function buscar(){
           ${i===0?'<div class="badge">Último servicio</div>':""}
         </div>
         <div>
-          <div class="link" onclick="ver('${s.id_servicio}')">Ver registro</div><br>
-          ${s.telefono?`<div class="link" onclick="whatsapp('${s.telefono}','${s.patente}')">WhatsApp</div>`:""}
+          <div class="link" onclick="ver('${Taller.escape(s.id_servicio)}')">Ver registro</div><br>
+          ${s.telefono?`<div class="link" onclick="whatsapp('${s.telefono}','${Taller.escape(s.patente)}')">WhatsApp</div>`:""}
         </div>
       </div>
     `;
@@ -149,6 +155,7 @@ function volver(){
 }
 </script>
 
+<script>addEventListener('DOMContentLoaded',()=>{["buscar"].forEach(name=>{const original=window[name];if(typeof original!=='function')return;window[name]=async function(...args){return Taller.exclusive(name,async()=>{const buttons=[...document.querySelectorAll('button')];const states=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{return await original.apply(this,args);}catch(error){Taller.notify(error.message||'No se pudo completar la operación.');}finally{buttons.forEach((b,i)=>b.disabled=states[i]);}});};});});</script>
 </body>
 </html>
 

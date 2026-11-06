@@ -573,6 +573,10 @@
       background: #555;
     }
   </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
 </head>
 
 <body>
@@ -1568,6 +1572,7 @@
 
     // Función para guardar en Google Sheets
     async function guardarEnGoogleSheetsYImprimir() {
+      if(isSaving)return;
       const datos = recogerDatosInforme();
       
       if(!datos.patente || datos.patente.length < 3){
@@ -1599,7 +1604,7 @@
         }
         
         // Guardar en Google Sheets
-        await fetch(API_URL, {
+        await Taller.sendLegacy(API_URL, {
           method: "POST",
           mode: 'no-cors',
           headers: { 
@@ -1648,9 +1653,9 @@
         console.error("Error guardando:", error);
         
         const opcion = confirm(
-          "⚠️ Error al guardar.\n\n" +
+          error.message + "\n\n" +
           "¿Imprimir de todos modos?\n\n" +
-          "Cancelar: Mantiene datos para intentar nuevamente."
+          "Cancelar: mantiene los datos. Consulta el historial antes de repetir el envío."
         );
         
         if(opcion){

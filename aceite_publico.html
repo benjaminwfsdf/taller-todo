@@ -54,6 +54,11 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 .note{margin-top:14px;background:#0c0c0e;padding:12px;border-radius:10px;border:1px dashed #444}
 .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 </style>
+<link rel="stylesheet" href="assets/taller.css">
+<script src="assets/environment.js"></script>
+<script src="assets/core.js"></script>
+<script defer src="assets/shell.js"></script>
+<link rel="manifest" href="manifest.json">
 </head>
 
 <body>
@@ -126,11 +131,11 @@ async function cargar(){
   }
 
   contenido.innerHTML = `
-    <div class="row"><span class="label">Patente</span><span class="value">${r.patente}</span></div>
+    <div class="row"><span class="label">Patente</span><span class="value">${Taller.escape(r.patente)}</span></div>
     <div class="row"><span class="label">Fecha del servicio</span><span class="value">${formatearFecha(r.fecha_cierre)}</span></div>
-    <div class="row"><span class="label">Kilometraje</span><span class="value">${r.km_inicial || "—"} km</span></div>
-    <div class="row"><span class="label">Aceite</span><span class="value">${(r.aceite_tipo||"")} ${(r.aceite_norma||"")}</span></div>
-    <div class="row"><span class="label">Cantidad</span><span class="value">${r.aceite_cantidad_litros || "—"} L</span></div>
+    <div class="row"><span class="label">Kilometraje</span><span class="value">${Taller.escape(r.km_inicial || "—")} km</span></div>
+    <div class="row"><span class="label">Aceite</span><span class="value">${Taller.escape(r.aceite_tipo||"")} ${Taller.escape(r.aceite_norma||"")}</span></div>
+    <div class="row"><span class="label">Cantidad</span><span class="value">${Taller.escape(r.aceite_cantidad_litros || "—")} L</span></div>
 
     <div class="destacado">
       <div class="row">
@@ -151,7 +156,7 @@ async function cargar(){
 
     <div class="note">
       <strong>Observaciones finales:</strong><br>
-      ${r.observaciones_finales || "SIN OBSERVACIONES"}
+      ${Taller.escape(r.observaciones_finales || "SIN OBSERVACIONES")}
     </div>
   `;
 }
@@ -161,12 +166,12 @@ function linkFoto(texto, url){
   return `
     <div class="foto-link">
       <span>${texto}</span>
-      <a href="${url}" target="_blank">📷 Ver foto</a>
+      <a href="${Taller.escape(Taller.safeURL(url))}" rel="noopener noreferrer" target="_blank">📷 Ver foto</a>
     </div>
   `;
 }
 
-cargar();
+cargar().catch(()=>{contenido.textContent="No pudimos consultar el servicio. Revisa tu conexión y vuelve a cargar.";});
 </script>
 
 </body>
