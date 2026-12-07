@@ -14,17 +14,17 @@
 
   <meta name="theme-color" content="#000000">
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/png" href="img/scanner.png">
   <title>Recepción de Clientes</title>
   
   <style>
     :root{
-      --brand:#900000; --brand-900:#700000;
-      --ink:#e9ecef; --muted:#b9c0c7;
-      --bg:#0b0b0c; --panel:#0f0f11;
-      --card:#16181b; --card-border:#272a2f;
-      --radius:16px; --shadow:0 10px 28px rgba(0,0,0,.45);
+       
+       
+       
+       
+       
       --ok:#3ddc97; --warn:#ffbc49; --danger:#ff4d4f;
     }
     html,body{height:100%}
@@ -104,6 +104,9 @@
       background: rgba(255, 188, 73, 0.1);
     }
   </style>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
+<script src="/js/pwa.js" defer></script>
 </head>
 <body>
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
@@ -310,9 +313,6 @@
       console.log('📤 ENVIANDO PUSH REAL - Estado actual:', enEspera, 'autos');
       
       try {
-        // 1. Mostrar notificación local INMEDIATA
-        notificar(titulo, mensaje);
-        
         // 2. Verificar si podemos enviar push nativo
         if ('serviceWorker' in navigator && 'PushManager' in window) {
           try {
@@ -326,7 +326,7 @@
                   title: titulo,
                   body: mensaje,
                   icon: '/icons/icon-192.png',
-                  badge: '/icons/icon-72.png',
+                  badge: '/icons/icon-192.png',
                   vibrate: [200, 100, 200, 100, 200],
                   data: {
                     url: window.location.href,
@@ -337,7 +337,7 @@
                 }
               });
               
-              console.log('✅ Notificación NATIVA enviada al Service Worker');
+              return;
             }
           } catch (swError) {
             console.warn('⚠️ Error con Service Worker:', swError.message);
@@ -351,6 +351,7 @@
           });
         }, 500);
         
+        notificar(titulo, mensaje);
       } catch (error) {
         console.error('❌ Error enviando push:', error);
         // Aún así mostrar notificación local
