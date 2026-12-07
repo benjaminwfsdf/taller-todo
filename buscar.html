@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" href="img/scanner.png">
   <title>Buscar Vehículo</title>
   <style>
-    
+
     html,body{height:100%}
     body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
     .topbar{background:#000;color:#fff;text-align:center;padding:14px 10px;font-weight:700;letter-spacing:.6px;border-bottom:4px solid var(--brand)}
@@ -228,17 +228,17 @@
                   <strong style="color: #00ff8c;">🔧 REPARACIÓN</strong>
                   ${otFormateada !== "N/A" ? `
                     <span style="background: #ff9900; color: #000; padding: 3px 8px; border-radius: 4px; font-family: monospace; font-weight: bold; margin-left: 10px;">
-                      OT: ${otFormateada}
+                      OT: ${TallerSecurity.html(otFormateada)}
                     </span>
                   ` : ''}
                 </div>
-                <span style="font-size: 13px; color: #b9c0c7;">${fecha}</span>
+                <span style="font-size: 13px; color: #b9c0c7;">${TallerSecurity.html(fecha)}</span>
               </div>
               
               <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px;">
                 <tr>
                   <td style="padding: 4px 0; width: 100px;"><strong>KM:</strong></td>
-                  <td style="padding: 4px 0;">${formatearKM(km)}</td>
+                  <td style="padding: 4px 0;">${TallerSecurity.html(formatearKM(km))}</td>
                 </tr>
                 <tr>
                   <td style="padding: 4px 0; width: 100px;"><strong>Estado:</strong></td>
@@ -259,7 +259,7 @@
 
       } catch (e) {
         console.error(e);
-        $out.innerHTML = `<strong>❌ Error al conectarse a la base de datos: ${e.message}</strong>`;
+        $out.innerHTML = `<strong>❌ Error al conectarse a la base de datos: ${TallerSecurity.html(e.message)}</strong>`;
       }
     }
     
@@ -344,4 +344,3 @@
 
 </body>
 </html>
-

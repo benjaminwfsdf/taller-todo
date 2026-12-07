@@ -16,7 +16,7 @@
 
   <title>Buscar Informes por Patente</title>
   <style>
-    
+
 
     * {
       box-sizing: border-box;
@@ -529,7 +529,6 @@
         }
         
         const data = await response.json();
-        console.log("Respuesta de la API:", data);
         
         let informes = [];
         if (data.success && Array.isArray(data.registros)) {
@@ -610,10 +609,10 @@
             <div class="result-header">
               <div style="flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
                 <span class="result-title">Informe de Diagnóstico</span>
-                ${otFormateada !== "N/A" ? `<span class="ot-badge" title="Orden de Trabajo">OT: ${otFormateada}</span>` : ''}
+                ${otFormateada !== "N/A" ? `<span class="ot-badge" title="Orden de Trabajo">OT: ${TallerSecurity.html(otFormateada)}</span>` : ''}
                 ${esMasReciente ? '<span class="badge">MÁS RECIENTE</span>' : ''}
               </div>
-              <div class="result-date">📅 ${formatearFecha(fecha)}</div>
+              <div class="result-date">📅 ${TallerSecurity.html(formatearFecha(fecha))}</div>
             </div>
             
             <div class="data-grid">
@@ -646,21 +645,21 @@
             ${codigos && codigos !== "Sin códigos" && codigos !== "-" && codigos.trim() !== "" ? `
               <div class="data-item">
                 <span class="data-label">Códigos de error</span>
-                <div class="text-content" style="font-family: monospace; font-size: 13px;">${String(codigos).replace(/\n/g, '<br>')}</div>
+                <div class="text-content" style="font-family: monospace; font-size: 13px;">${TallerSecurity.html(codigos).replace(/\n/g, '<br>')}</div>
               </div>
             ` : ''}
             
             ${detalle && detalle !== "Sin detalle" && detalle !== "-" && detalle.trim() !== "" ? `
               <div class="data-item">
                 <span class="data-label">Detalle del diagnóstico</span>
-                <div class="text-content">${String(detalle).replace(/\n/g, '<br>')}</div>
+                <div class="text-content">${TallerSecurity.html(detalle).replace(/\n/g, '<br>')}</div>
               </div>
             ` : ''}
             
             ${valorArea && valorArea !== "Sin valor" && valorArea !== "-" && valorArea.trim() !== "" ? `
               <div class="data-item">
                 <span class="data-label">Valor/Productos</span>
-                <div class="text-content">${String(valorArea).replace(/\n/g, '<br>')}</div>
+                <div class="text-content">${TallerSecurity.html(valorArea).replace(/\n/g, '<br>')}</div>
               </div>
             ` : ''}
             
@@ -670,14 +669,14 @@
                 ${causas && causas !== "Sin causas especificadas" && causas !== "-" && causas.trim() !== "" ? `
                   <div class="data-item">
                     <span class="data-label">Posibles causas</span>
-                    <div class="text-content" style="font-size: 13px;">${String(causas).replace(/\n/g, '<br>')}</div>
+                    <div class="text-content" style="font-size: 13px;">${TallerSecurity.html(causas).replace(/\n/g, '<br>')}</div>
                   </div>
                 ` : ''}
                 
                 ${recomendaciones && recomendaciones !== "Sin recomendaciones" && recomendaciones !== "-" && recomendaciones.trim() !== "" ? `
                   <div class="data-item">
                     <span class="data-label">Recomendaciones</span>
-                    <div class="text-content" style="font-size: 13px;">${String(recomendaciones).replace(/\n/g, '<br>')}</div>
+                    <div class="text-content" style="font-size: 13px;">${TallerSecurity.html(recomendaciones).replace(/\n/g, '<br>')}</div>
                   </div>
                 ` : ''}
               </div>
@@ -686,7 +685,7 @@
             <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--card-border); width: 100%;">
               <div class="data-item">
                 <span class="data-label">Valor final del diagnóstico</span>
-                <span class="data-value" style="color: #00ff8c; font-size: 18px; font-weight: 700;">${formatearValor(valorFinal)}</span>
+                <span class="data-value" style="color: #00ff8c; font-size: 18px; font-weight: 700;">${TallerSecurity.html(formatearValor(valorFinal))}</span>
               </div>
             </div>
           </div>

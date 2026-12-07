@@ -576,6 +576,7 @@
   </style>
 <script src="js/guardado.js" defer></script>
 <script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 
 <body class="report-editor">
@@ -1393,7 +1394,7 @@
           if (registro.Detalle) {
             const detallePreview = registro.Detalle.length > 40 ? 
               registro.Detalle.substring(0, 40) + '...' : registro.Detalle;
-            detalleContenido += `<div style="margin-top: 2px; color: #0c5460; font-size: 11px;"><strong>Detalle:</strong> ${detallePreview}</div>`;
+            detalleContenido += `<div style="margin-top: 2px; color: #0c5460; font-size: 11px;"><strong>Detalle:</strong> ${TallerSecurity.html(detallePreview)}</div>`;
           }
           
           if (registro.Valor_Final) {
@@ -1405,23 +1406,23 @@
           if (registro.Detalle_Estado) {
             const detallePreview = registro.Detalle_Estado.length > 40 ? 
               registro.Detalle_Estado.substring(0, 40) + '...' : registro.Detalle_Estado;
-            detalleContenido += `<div style="margin-top: 4px; color: #666; font-size: 11px;"><strong>Trabajo:</strong> ${detallePreview}</div>`;
+            detalleContenido += `<div style="margin-top: 4px; color: #666; font-size: 11px;"><strong>Trabajo:</strong> ${TallerSecurity.html(detallePreview)}</div>`;
           }
         }
         
         li.innerHTML = `
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <div>
-              <strong style="font-size: 13px; color: #1d3053;">OT: ${otFormateada}</strong>
+              <strong style="font-size: 13px; color: #1d3053;">OT: ${TallerSecurity.html(otFormateada)}</strong>
               <div style="font-size: 11px; color: #666; margin-top: 2px;">
-                ${fecha} | ${registro.Marca || ''} ${registro.Modelo || ''}
+                ${TallerSecurity.html(fecha)} | ${TallerSecurity.html(registro.Marca || '')} ${TallerSecurity.html(registro.Modelo || '')}
               </div>
             </div>
-            <span class="fuente ${claseFuente}">${fuente}</span>
+            <span class="fuente ${claseFuente}">${TallerSecurity.html(fuente)}</span>
           </div>
           
           <div style="font-size: 11px; margin-top: 4px; color: #444;">
-            <strong>Patente:</strong> ${registro.Patente || registro.patente || ''}
+            <strong>Patente:</strong> ${TallerSecurity.html(registro.Patente || registro.patente || '')}
           </div>
           
           ${detalleContenido}
