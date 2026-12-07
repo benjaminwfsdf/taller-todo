@@ -129,3 +129,18 @@
     }
   }
 }
+
+@media screen {
+  .menu-tools { margin-block: 0 1rem; }
+  .menu-search-row, .menu-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .menu-search-row input { flex: 1 1 15rem; }
+  .menu-tools h2 { font-size: 1rem; margin-block: .85rem .35rem; }
+  .menu-tools [role=status]:not(:empty) { margin-top: .5rem; }
+  .menu-favorite { min-inline-size: 44px; line-height: 1; font-size: 1.1rem; }
+  #main-menu .card, .section-content .card { cursor: pointer; }
+  .section-content.active { animation: section-in 180ms ease-out; }
+  @keyframes section-in {
+    from { opacity: .7; transform: translateY(.25rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
