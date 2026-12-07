@@ -2,33 +2,43 @@ window.Guardado = (() => {
   const pending = 'taller:pendiente:' + location.pathname;
   const draft = 'taller:borrador:' + location.pathname;
   let active = false;
+  let submit;
+  let updateFields = () => {};
   const pendingText = 'Confirmación pendiente. Se conservan los datos en esta pestaña. Comprueba el registro antes de volver a enviarlo.';
 
-  async function send(write, verify) {
+  async function send(write, verify, before) {
     if (active) return false;
     active = true;
+    if (submit) submit.disabled = true;
     try {
-      if (!sessionStorage.getItem(pending)) {
+      let receipt = sessionStorage.getItem(pending);
+      if (!receipt) {
         if (!navigator.onLine) throw new Error('Sin conexión. El borrador se conserva en esta pestaña.');
-        sessionStorage.setItem(pending, '1');
+        receipt = JSON.stringify({baseline: before ? await before().catch(() => null) : null});
+        sessionStorage.setItem(pending, receipt);
+        updateFields();
         try {
           await write();
         } catch {
           // La escritura pudo ejecutarse aunque la respuesta no sea legible.
         }
       }
-      if (verify && await verify().catch(() => false)) {
+      if (verify && await verify(JSON.parse(receipt).baseline).catch(() => false)) {
         sessionStorage.removeItem(pending);
         sessionStorage.removeItem(draft);
+        document.dispatchEvent(new CustomEvent('taller:pending', {detail: ''}));
         return true;
       }
       throw new Error(pendingText);
     } finally {
       active = false;
+      if (submit) submit.disabled = false;
+      updateFields();
     }
   }
 
   function restore(ids, button) {
+    submit = button;
     let values = JSON.parse(sessionStorage.getItem(draft) || '{}');
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
@@ -44,6 +54,14 @@ window.Guardado = (() => {
       field.addEventListener('input', capture);
       field.addEventListener('change', capture);
     }
+    updateFields = () => {
+      const locked = Boolean(sessionStorage.getItem(pending));
+      for (const field of fields) {
+        if (field instanceof HTMLSelectElement) field.disabled = locked;
+        else if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.readOnly = locked;
+      }
+    };
+    updateFields();
     button.addEventListener('click', capture, {capture: true});
     if (sessionStorage.getItem(pending)) status.textContent = pendingText;
     const review = document.createElement('button');
@@ -55,6 +73,7 @@ window.Guardado = (() => {
     review.addEventListener('click', () => {
       if (active || !confirm('¿Ya revisaste el registro en el historial? Cerrar el aviso no reenvía los datos.')) return;
       sessionStorage.removeItem(pending);
+      updateFields();
       status.textContent = 'Aviso cerrado.';
       review.hidden = true;
     });

@@ -56,6 +56,7 @@
 <script src="js/guardado.js" defer></script>
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
+<script src="/js/lecturas.js" defer></script>
 </head>
 <body>
   
@@ -116,16 +117,28 @@
       patente, descripcion, codigos, telefono, tipo
     });
 
+    async function matches() {
+      const rows = await TallerReads.jsonp(
+        `${API_URL}?funcion=buscarComputador&patente=${encodeURIComponent(patente)}`, 'cbBuscar'
+      );
+      const phone = value => String(value ?? '').replace(/\D/g, '');
+      return rows.filter(row => String(row['Patente'] ?? '').trim().toUpperCase() === patente
+        && String(row['Descripción Trabajo'] ?? '').trim() === descripcion
+        && String(row['Códigos de avería'] ?? '').trim() === codigos
+        && phone(row['Teléfono']) === phone(telefono)
+        && String(row['Tipo de Computadora'] ?? '').trim() === tipo).length;
+    }
+
     try {
       if (!await Guardado.send(() => fetch(API_URL, {
         method: 'POST',
         mode: 'no-cors',
         headers: {'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
         body: payload
-      }))) return;
+      }), async baseline => Number.isInteger(baseline) && await matches() > baseline, matches)) return;
 
       msg.className = 'status ok';
-      msg.textContent = '✅ Información enviada para guardar.';
+      msg.textContent = 'Registro verificado en el historial.';
       ['patente','descripcion','codigos','telefono','tipo'].forEach(id => document.getElementById(id).value = '');
     } catch (err) {
       console.error(err);

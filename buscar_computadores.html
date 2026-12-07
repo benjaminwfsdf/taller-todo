@@ -60,6 +60,7 @@
   </style>
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
+<script src="/js/lecturas.js" defer></script>
 </head>
 <body>
   
@@ -102,17 +103,6 @@
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycby8WBaWWAnXmBQNnKcRolzpC9zTYs5E0WTtv4AHrwycRlGboHoNZetBuuT-zxwbLHJMtQ/exec';
 
-  // JSONP helper
-  function jsonp(url, cbName) {
-    return new Promise((resolve) => {
-      window[cbName] = (data) => { resolve(data); delete window[cbName]; script.remove(); };
-      const script = document.createElement('script');
-      script.src = `${url}&callback=${cbName}`;
-      script.onerror = () => { resolve([]); script.remove(); };
-      document.body.appendChild(script);
-    });
-  }
-
   function render(data) {
     const info = document.getElementById('info');
     const tabla = document.getElementById('tabla');
@@ -127,13 +117,9 @@
     tbody.innerHTML = '';
     data.forEach(r => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${r['Patente'] || ''}</td>
-        <td>${r['Descripción Trabajo'] || ''}</td>
-        <td>${r['Códigos de avería'] || ''}</td>
-        <td>${r['Teléfono'] || ''}</td>
-        <td>${r['Tipo de Computadora'] || ''}</td>
-      `;
+      for (const key of ['Patente', 'Descripción Trabajo', 'Códigos de avería', 'Teléfono', 'Tipo de Computadora']) {
+        tr.insertCell().textContent = r[key] ?? '';
+      }
       tbody.appendChild(tr);
     });
 
@@ -145,14 +131,22 @@
     const pat = document.getElementById('patente').value.trim().toUpperCase();
     if (!pat) { document.getElementById('info').textContent = 'Ingresa una patente.'; return; }
     document.getElementById('info').textContent = 'Buscando...';
-    const data = await jsonp(`${API_URL}?funcion=buscarComputador&patente=${encodeURIComponent(pat)}`, 'cbBuscar');
-    render(data);
+    try {
+      const data = await TallerReads.jsonp(`${API_URL}?funcion=buscarComputador&patente=${encodeURIComponent(pat)}`, 'cbBuscar');
+      render(data);
+    } catch (error) {
+      document.getElementById('info').textContent = error.message;
+    }
   }
 
   async function listarTodo() {
     document.getElementById('info').textContent = 'Cargando todo...';
-    const data = await jsonp(`${API_URL}?funcion=obtenerComputadores`, 'cbTodo');
-    render(data);
+    try {
+      const data = await TallerReads.jsonp(`${API_URL}?funcion=obtenerComputadores`, 'cbTodo');
+      render(data);
+    } catch (error) {
+      document.getElementById('info').textContent = error.message;
+    }
   }
 </script>
 
