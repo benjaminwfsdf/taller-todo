@@ -12,15 +12,11 @@
 
 <meta name="theme-color" content="#000000">
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/png" href="img/scanner.png">
   <title>Buscar Vehículo</title>
   <style>
-    :root{
-      --brand:#900000; --brand-900:#700000; --ink:#e9ecef; --muted:#b9c0c7;
-      --bg:#0b0b0c; --panel:#0f0f11; --card:#16181b; --card-border:#272a2f;
-      --radius:16px; --shadow:0 10px 28px rgba(0,0,0,.45);
-    }
+
     html,body{height:100%}
     body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
     .topbar{background:#000;color:#fff;text-align:center;padding:14px 10px;font-weight:700;letter-spacing:.6px;border-bottom:4px solid var(--brand)}
@@ -47,6 +43,9 @@
     .back:hover{background:var(--brand)}
     .footer{text-align:center;color:#8c96a3;font-size:12px;margin:14px 0 0}
   </style>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 
 <body>
@@ -164,7 +163,7 @@
         const data = await response.json();
         
         if (!data.success || !data.registros || data.registros.length === 0) {
-          $out.innerHTML = `<strong>No se encontraron registros para la patente ${needle}.</strong>`;
+          $out.innerHTML = `<strong>No se encontraron registros para la patente ${TallerSecurity.html(needle)}.</strong>`;
           return;
         }
 
@@ -172,7 +171,7 @@
         const registrosHoja1 = data.registros.filter(r => r.Fuente === "Hoja1");
         
         if (registrosHoja1.length === 0) {
-          $out.innerHTML = `<strong>No se encontraron reparaciones para la patente ${needle}.</strong>`;
+          $out.innerHTML = `<strong>No se encontraron reparaciones para la patente ${TallerSecurity.html(needle)}.</strong>`;
           return;
         }
 
@@ -185,7 +184,7 @@
         
         let html = `
           <div style="margin-bottom: 15px; border-bottom: 1px solid #2b2f35; padding-bottom: 10px;">
-            <strong style="color: #00ff8c; font-size: 18px;">Historial de reparaciones de ${patente}</strong><br>
+            <strong style="color: #00ff8c; font-size: 18px;">Historial de reparaciones de ${TallerSecurity.html(patente)}</strong><br>
             <span style="color: #b9c0c7; font-size: 14px;">${registrosHoja1.length} reparación(es) encontrada(s)</span>
           </div>
         `;
@@ -202,11 +201,11 @@
           html += `
             <div style="margin-bottom: 15px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
               <strong>👤 Información del Dueño:</strong><br>
-              <strong>Nombre:</strong> ${nombre}<br>
-              <strong>Teléfono:</strong> ${telefono}<br>
-              <strong>Dirección:</strong> ${direccion}<br>
-              <strong>Marca:</strong> ${marca}<br>
-              <strong>Modelo:</strong> ${modelo}
+              <strong>Nombre:</strong> ${TallerSecurity.html(nombre)}<br>
+              <strong>Teléfono:</strong> ${TallerSecurity.html(telefono)}<br>
+              <strong>Dirección:</strong> ${TallerSecurity.html(direccion)}<br>
+              <strong>Marca:</strong> ${TallerSecurity.html(marca)}<br>
+              <strong>Modelo:</strong> ${TallerSecurity.html(modelo)}
             </div>
           `;
         }
@@ -229,25 +228,25 @@
                   <strong style="color: #00ff8c;">🔧 REPARACIÓN</strong>
                   ${otFormateada !== "N/A" ? `
                     <span style="background: #ff9900; color: #000; padding: 3px 8px; border-radius: 4px; font-family: monospace; font-weight: bold; margin-left: 10px;">
-                      OT: ${otFormateada}
+                      OT: ${TallerSecurity.html(otFormateada)}
                     </span>
                   ` : ''}
                 </div>
-                <span style="font-size: 13px; color: #b9c0c7;">${fecha}</span>
+                <span style="font-size: 13px; color: #b9c0c7;">${TallerSecurity.html(fecha)}</span>
               </div>
               
               <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px;">
                 <tr>
                   <td style="padding: 4px 0; width: 100px;"><strong>KM:</strong></td>
-                  <td style="padding: 4px 0;">${formatearKM(km)}</td>
+                  <td style="padding: 4px 0;">${TallerSecurity.html(formatearKM(km))}</td>
                 </tr>
                 <tr>
                   <td style="padding: 4px 0; width: 100px;"><strong>Estado:</strong></td>
-                  <td style="padding: 4px 0;">${estado}</td>
+                  <td style="padding: 4px 0;">${TallerSecurity.html(estado)}</td>
                 </tr>
                 <tr>
                   <td style="padding: 4px 0; width: 100px; vertical-align: top;"><strong>Detalle:</strong></td>
-                  <td style="padding: 4px 0;">${detalle}</td>
+                  <td style="padding: 4px 0;">${TallerSecurity.html(detalle)}</td>
                 </tr>
               </table>
               
@@ -260,7 +259,7 @@
 
       } catch (e) {
         console.error(e);
-        $out.innerHTML = `<strong>❌ Error al conectarse a la base de datos: ${e.message}</strong>`;
+        $out.innerHTML = `<strong>❌ Error al conectarse a la base de datos: ${TallerSecurity.html(e.message)}</strong>`;
       }
     }
     
@@ -345,4 +344,3 @@
 
 </body>
 </html>
-<script async data-explicit-opt-in="true" data-cookie-opt-in="true" data-deployment-id="dpl_72hM1MA6xAHEHquPVqnDvPt5SpHp" src="https://vercel.live/_next-live/feedback/feedback.js"></script>

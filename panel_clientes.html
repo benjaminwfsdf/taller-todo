@@ -3,28 +3,26 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>Taller · Reloj + Clima + Turnos</title>
 <meta name="theme-color" content="#000000"/>
 
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
 
 <style>
   :root{
     /* Paleta Taller */
-    --brand:#900000; --brand-900:#700000;
-    --bg:#0b0b0c; --panel:#0f0f11; --card:#16181b; --card-border:#272a2f;
-    --ink:#e9ecef; --muted:#b9c0c7;
+
+
+
     --ok:#3ddc97; --warn:#ffbc49; --live:#16a34a;
-    --r:18px; --shadow:0 14px 40px rgba(0,0,0,.55);
+    --r:18px;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
   body{
     margin:0; color:var(--ink); background:var(--bg);
     font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased; overflow:hidden;
+    -webkit-font-smoothing:antialiased; overflow-y:auto;
   }
 
   /* ===== Fondo 100% CSS (sin imágenes) ===== */
@@ -37,24 +35,6 @@
       linear-gradient(180deg, #09090a, #0b0b0c 35%, #0f0f11);
     filter:saturate(1.02);
   }
-  .bg::before{
-    content:""; position:absolute; inset:-20vmax;
-    background: conic-gradient(from 0deg at 70% 40%,
-        rgba(144,0,0,.12), rgba(144,0,0,0) 60%,
-        rgba(144,0,0,.18) 75%, rgba(144,0,0,0) 100%);
-    animation: spin 60s linear infinite; mix-blend-mode: screen; pointer-events:none;
-  }
-  .bg::after{
-    content:""; position:absolute; inset:0;
-    background:
-      radial-gradient(60vmax 60vmax at 50% 110%, rgba(0,0,0,.55), transparent 60%),
-      radial-gradient(70vmax 70vmax at -10% -10%, rgba(0,0,0,.35), transparent 55%),
-      radial-gradient(70vmax 70vmax at 110% -10%, rgba(0,0,0,.35), transparent 55%);
-    animation: breathe 18s ease-in-out infinite alternate; pointer-events:none;
-  }
-  @keyframes spin { to{ transform: rotate(360deg) } }
-  @keyframes breathe { 0%{filter:brightness(.95) saturate(1.02)} 100%{filter:brightness(1.05) saturate(1.08)} }
-
   /* ===== Topbar ===== */
   .topbar{
     background:#000; color:#fff; text-align:center; padding:12px 10px;
@@ -63,9 +43,9 @@
   }
 
   /* ===== Contenido ===== */
-  .wrap{ height:calc(100% - 60px); display:grid; align-items:center; justify-items:center; padding:3vmin; }
+  .wrap{ min-height:calc(100% - 60px); display:grid; align-items:center; justify-items:center; padding:3vmin; }
   .panel{
-    width:min(1300px,96vw);
+    width:min(3080px,94vw);
     background:linear-gradient(180deg, rgba(15,15,17,.60), rgba(15,15,17,.85));
     border:3px solid var(--brand); border-radius:var(--r); box-shadow:var(--shadow);
     padding:20px;
@@ -73,9 +53,9 @@
 
   .grid{
     display:grid; gap:20px;
-    grid-template-columns: 1.25fr 1fr;  /* izquierda: reloj+clima / derecha: turnos */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);  /* izquierda: reloj+clima / derecha: turnos */
   }
-  @media (max-width:1100px){ .grid{ grid-template-columns:1fr } }
+  @media (max-width:850px){ .grid{ grid-template-columns:1fr } }
 
   /* ===== Encabezado de la izquierda ===== */
   .top-left{ display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center; margin-bottom:10px; }
@@ -85,10 +65,52 @@
   .dot.live{ background:var(--live); box-shadow:0 0 0 3px rgba(22,163,74,.22) }
 
   /* ===== Reloj ===== */
-  .clock{ display:flex; flex-direction:column; gap:6px }
-  .time{ font-size: clamp(58px, 11vw, 132px); line-height:1; font-weight:900; letter-spacing:1.8px; text-shadow:0 4px 14px rgba(0,0,0,.45) }
-  .time .sec{ opacity:.5; font-weight:700; font-size:.46em; margin-left:.25em }
-  .date{ font-size: clamp(16px,2.4vw,22px); color:var(--muted) }
+  .clock{ margin-block:8px 0; }
+  .clock-car{
+    position:relative;
+    container-type:inline-size;
+    aspect-ratio:800 / 260;
+    background:radial-gradient(ellipse at 50% 80%, #5b0b1a55, transparent 66%);
+  }
+  .clock-car img{ display:block; width:100%; height:100%; }
+  .time{
+    position:absolute;
+    inset:54.5% auto auto 50%;
+    transform:translate(-50%, -50%);
+    display:flex;
+    align-items:center;
+    gap:.14em;
+    font-size:clamp(1.4rem, 4.6vw, 6.5rem);
+    font-size:clamp(1.4rem, 10.2cqi, 6.5rem);
+    line-height:.92;
+    color:#fff;
+    font-weight:850;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-.055em;
+    white-space:nowrap;
+    text-shadow:0 2px 7px #29020bef;
+  }
+  .time-meta{
+    display:grid;
+    gap:.18em;
+    align-content:center;
+    min-inline-size:1.4em;
+    color:#ffe7e8;
+    font-weight:700;
+    font-size:.34em;
+    letter-spacing:0;
+    text-align:left;
+  }
+  .clock-footer{ display:flex; gap:.4rem .8rem; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+  .date{ font-size:clamp(.9rem, 1.28vw, 1.5rem); color:var(--muted); }
+  .clock-format{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--card-border);
+    font-weight:700;
+    font-size:.85rem;
+    padding:.25rem .65rem;
+  }
 
   /* ===== Tarjetas ===== */
   .card{
@@ -110,8 +132,42 @@
   .section-title{ margin:0 0 10px; font-weight:900; letter-spacing:.4px }
   .muted{ color:var(--muted) }
   .patente{ font-weight:900; letter-spacing:.5px }
-  .atendiendo .patente{ font-size:40px; color:var(--ok); text-align:center }
-  .proximo   .patente{ font-size:24px; color:#fff;  text-align:center }
+  .atendiendo .patente{ font-size:clamp(1.9rem, 3vw, 5rem); color:#fff; }
+  .proximo .patente{ font-size:clamp(1.3rem, 1.9vw, 3rem); color:#fff; }
+  #siguientes{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap:.65rem; }
+  .turno{ min-width:0; text-align:center; animation: llegada 220ms ease-out; }
+  .turno-posicion{
+    display:grid;
+    place-items:center;
+    inline-size:max-content;
+    min-inline-size:2.1em;
+    padding:.28em .48em;
+    margin:.35rem auto;
+    border:1px solid var(--card-border);
+    border-radius:var(--control-radius);
+    background:var(--panel);
+    color:#fff;
+    font-size:clamp(1.05rem, 1.1vw, 1.9rem);
+    font-weight:850;
+    font-variant-numeric:tabular-nums;
+    line-height:1;
+  }
+  .atendiendo .turno-posicion{
+    border-color:#a94449;
+    background:#38151a;
+    font-size:clamp(1.2rem, 1.5vw, 2.35rem);
+  }
+  #actual{ border:2px solid #ba3838; min-block-size:120px; display:grid; place-items:center; }
+  .turno-estado{ display:block; color:#ffacac; }
+  @keyframes llegada{ from{opacity:.5; transform:translateY(4px)} to{opacity:1; transform:translateY(0)} }
+  @media (min-width:1900px){
+    .panel{ padding:clamp(1.5rem, 2vw, 4rem); }
+    .section-title{ font-size:clamp(1.5rem, 1.8vw, 4rem); }
+    .modelo,.loc,.date,.muted{ font-size:clamp(1rem, 1.15vw, 2.2rem); }
+    .turno-estado,.status{ font-size:clamp(1rem, .85vw, 1.7rem); }
+    .wx h3,.wx-desc,.v{ font-size:clamp(1rem, .82vw, 1.7rem); }
+    .k{ font-size:clamp(.75rem, .66vw, 1.3rem); }
+  }
   .modelo{ text-align:center; margin-top:8px; color:#cfd6de }
 
   /* Botones */
@@ -125,15 +181,21 @@
   .btn:hover{ background:var(--brand); box-shadow:0 6px 16px rgba(179,0,0,.35) }
   .btn:active{ transform:translateY(1px) }
 
-  /* Botón flotante fullscreen (opcional) */
+  /* El control en línea queda disponible cuando el panel se apila. */
   .fs{
     position:fixed; bottom:18px; right:18px; z-index:9;
     padding:10px 14px; font-size:18px; background:#0c0c0e; color:#fff;
     border:2px solid var(--brand); border-radius:50%; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,.5)
   }
+  @media (max-width:850px){
+    .controls .btn{ min-width:0; }
+    .fs{ display:none; }
+  }
 </style>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
 </head>
-<body>
+<body class="turns-monitor">
   <div class="bg" aria-hidden="true"></div>
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
 
@@ -151,8 +213,20 @@
           </header>
 
           <section class="clock" aria-label="Hora y fecha">
-            <div class="time" id="hora">--:--<span class="sec">--</span></div>
-            <div class="date" id="fecha">—</div>
+            <div class="clock-car">
+              <img src="/img/reloj-automotriz.svg" alt="" width="800" height="260" fetchpriority="high">
+              <time class="time" id="hora">
+                <span id="horaPrincipal">--:--</span>
+                <span class="time-meta">
+                  <span id="segundos">--</span>
+                  <span id="meridiano" hidden></span>
+                </span>
+              </time>
+            </div>
+            <div class="clock-footer">
+              <div class="date" id="fecha">—</div>
+              <button id="formatoHora" class="clock-format" type="button" aria-label="Formato de 12 horas" aria-pressed="false">24 h</button>
+            </div>
           </section>
 
           <aside class="card wx" aria-label="Clima actual" style="margin-top:14px">
@@ -183,7 +257,8 @@
 
           <div id="totalPendientes" class="muted" style="margin:6px 0 10px">Autos en espera: 0</div>
 
-          <div id="actual" class="card atendiendo" style="min-height:120px; display:flex; align-items:center; justify-content:center">
+          <p id="turnosConexion" class="app-status" role="status"></p>
+          <div id="actual" class="card atendiendo">
             <div class="muted">Cargando…</div>
           </div>
 
@@ -203,18 +278,65 @@ const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2,'0');
 
 /* ======================= RELOJ ======================= */
-let hourFormat = localStorage.getItem("hourFormat") || "24";
-function tick(){
-  const d=new Date();
-  let h=d.getHours(), ampm="";
-  if(hourFormat==="12"){ ampm = h>=12?"PM":"AM"; h = (h%12)||12; }
-  $("#hora").innerHTML = `${pad(h)}:${pad(d.getMinutes())}<span class="sec">${pad(d.getSeconds())}${ampm?(" "+ampm):""}</span>`;
-  const dias=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
-  const meses=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  $("#fecha").textContent = `${dias[d.getDay()]}, ${d.getDate()} de ${meses[d.getMonth()]}`;
-  setTimeout(tick, 1000);
+const clock = $('#hora');
+const clockMain = $('#horaPrincipal');
+const clockSeconds = $('#segundos');
+const clockPeriod = $('#meridiano');
+const clockDate = $('#fecha');
+const formatButton = $('#formatoHora');
+const dateFormat = new Intl.DateTimeFormat('es-CL', {weekday:'long', day:'numeric', month:'long'});
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let hourFormat = '24';
+try {
+  if (localStorage.getItem('hourFormat') === '12') hourFormat = '12';
+} catch { /* El reloj funciona aunque el almacenamiento esté restringido. */ }
+let tickTimer;
+let lastDay;
+
+function tick(animate = true) {
+  clearTimeout(tickTimer);
+  const now = new Date();
+  const hours = now.getHours();
+  const minutes = pad(now.getMinutes());
+  const seconds = pad(now.getSeconds());
+  const twelveHours = hourFormat === '12';
+  const main = `${pad(twelveHours ? hours % 12 || 12 : hours)}:${minutes}`;
+  if (clockMain.textContent !== main) {
+    clockMain.textContent = main;
+    if (animate && !reducedMotion.matches) {
+      clockMain.animate?.([
+        {opacity:.84, textShadow:'0 0 15px #fff5, 0 2px 7px #29020bef'},
+        {opacity:1, textShadow:'0 2px 7px #29020bef'}
+      ], {duration:440, easing:'ease-out'});
+    }
+  }
+  clockSeconds.textContent = seconds;
+  clockPeriod.hidden = !twelveHours;
+  clockPeriod.textContent = twelveHours ? (hours < 12 ? 'AM' : 'PM') : '';
+  clock.dateTime = `${pad(hours)}:${minutes}:${seconds}`;
+  const day = now.toDateString();
+  if (day !== lastDay) {
+    clockDate.textContent = dateFormat.format(now);
+    lastDay = day;
+  }
+  tickTimer = setTimeout(tick, 1000 - now.getMilliseconds());
 }
-tick();
+
+function showClockFormat() {
+  formatButton.textContent = `${hourFormat} h`;
+  formatButton.setAttribute('aria-pressed', String(hourFormat === '12'));
+  tick(false);
+}
+
+formatButton.addEventListener('click', () => {
+  hourFormat = hourFormat === '12' ? '24' : '12';
+  try { localStorage.setItem('hourFormat', hourFormat); } catch { /* Preferencia de la sesión. */ }
+  showClockFormat();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) tick(false);
+});
+showClockFormat();
 
 /* ======================= CLIMA (Lo Prado) ======================= */
 let unit = localStorage.getItem("unit") || "C";
@@ -237,7 +359,10 @@ function wxEmoji(code){
   return "🌤️";
 }
 
+let weatherPending = false;
 async function cargarClima(){
+  if (weatherPending || document.hidden) return;
+  weatherPending = true;
   $("#loc").textContent = "Lo Prado, Santiago";
   const url = "https://api.open-meteo.com/v1/forecast?latitude=-33.45&longitude=-70.72&current=temperature_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto";
   try{
@@ -255,6 +380,8 @@ async function cargarClima(){
   }catch{
     $("#stat").textContent="Clima no disponible";
     $("#dot").classList.remove("live");
+  } finally {
+    weatherPending = false;
   }
 }
 cargarClima();
@@ -263,103 +390,115 @@ setInterval(cargarClima, 15*60*1000);
 /* ======================= TURNOS ======================= */
 const API_URL = "https://script.google.com/macros/s/AKfycbx9IohpNqpxDdqTHrsNqa8gBzwn9w3CHC53JyubyXir6vIqf2LO1SBFxo0AMNVuMPAO8A/exec";
 
-async function obtenerClientes() {
-  try{
-    const res = await fetch(`${API_URL}?funcion=obtenerClientes`);
-    return await res.json();
-  }catch(e){
-    console.error("Error al obtener clientes", e);
-    return [];
+const cards = new Map();
+let previous = null;
+let requestActive = false;
+let pollTimer;
+let failures = 0;
+
+function cardFor(vehicle, index, occurrences) {
+  const identity = JSON.stringify([vehicle.patente, vehicle.modelo]);
+  const ordinal = (occurrences.get(identity) || 0) + 1;
+  occurrences.set(identity, ordinal);
+  const key = JSON.stringify([identity, ordinal]);
+  let card = cards.get(key);
+  if (!card) {
+    const node = document.createElement('div');
+    const position = document.createElement('span');
+    position.className = 'turno-posicion';
+    position.setAttribute('role', 'img');
+    const title = document.createElement('div');
+    title.className = 'patente';
+    title.textContent = vehicle.patente;
+    const model = document.createElement('div');
+    model.className = 'modelo';
+    model.textContent = 'Modelo: ' + vehicle.modelo;
+    const status = document.createElement('strong');
+    status.className = 'turno-estado';
+    node.append(status, position, title, model);
+    card = {node, status, position};
+    cards.set(key, card);
   }
+  const number = String(index + 1);
+  if (card.position.textContent !== number) {
+    card.position.textContent = number;
+    card.position.setAttribute('aria-label', 'Posición ' + number);
+    card.status.textContent = index === 0 ? 'En atención' : 'En espera';
+    card.node.className = index === 0 ? 'turno' : 'turno card proximo';
+  }
+  return {key, node: card.node};
+}
+
+function updateQueue(list) {
+  const snapshot = JSON.stringify(list);
+  if (snapshot === previous) return;
+  previous = snapshot;
+  const occurrences = new Map();
+  const entries = list.map((vehicle, index) => cardFor(vehicle, index, occurrences));
+  const keys = new Set(entries.map(item => item.key));
+  for (const [key, card] of cards) {
+    if (!keys.has(key)) {
+      card.node.remove();
+      cards.delete(key);
+    }
+  }
+  const current = $('#actual');
+  if (entries[0]) {
+    if (current.firstChild !== entries[0].node) current.replaceChildren(entries[0].node);
+  } else {
+    current.textContent = 'No hay clientes en espera.';
+  }
+  const next = $('#siguientes');
+  entries.slice(1).forEach(({node}, index) => {
+    if (next.children[index] !== node) next.insertBefore(node, next.children[index] || null);
+  });
+  $('#totalPendientes').textContent = 'Autos en espera: ' + Math.max(0, list.length - 1);
 }
 
 async function actualizarVista() {
-  const lista = await obtenerClientes();
-  const actual = $("#actual");
-  const siguientes = $("#siguientes");
-  const totalPendientes = $("#totalPendientes");
-
-  actual.innerHTML = ""; siguientes.innerHTML = "";
-
-  if (!lista.length) {
-    actual.innerHTML = `<div class="muted">No hay clientes en espera 🚫</div>`;
-    totalPendientes.textContent = "Autos en espera: 0";
-    return;
+  clearTimeout(pollTimer);
+  if (requestActive || document.hidden) return;
+  requestActive = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(`${API_URL}?funcion=obtenerClientes`, {
+      cache: 'no-store', signal: controller.signal
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error('Respuesta inesperada');
+    updateQueue(rows.map(row => ({
+      patente: String(row?.Patente || '—'),
+      modelo: String(row?.Modelo || '—')
+    })));
+    failures = 0;
+    $('#turnosConexion').textContent = '';
+  } catch {
+    failures++;
+    $('#turnosConexion').textContent = previous === null
+      ? 'La cola no está disponible. Reconectando…'
+      : 'Conexión interrumpida. Se muestra la última actualización.';
+  } finally {
+    clearTimeout(timeout);
+    requestActive = false;
+    if (!document.hidden) pollTimer = setTimeout(actualizarVista, Math.min(60000, 3000 * 2 ** failures));
   }
-
-  // Actual
-  const c0 = lista[0];
-  const bloqueActual = document.createElement("div");
-  bloqueActual.innerHTML = `
-    <div class="patente">🚗 ${c0["Patente"] || "-"}</div>
-    <div class="modelo">Modelo: ${c0["Modelo"] || "-"}</div>
-  `;
-  actual.className = "card atendiendo";
-  actual.appendChild(bloqueActual);
-
-  totalPendientes.textContent = `Autos en espera: ${Math.max(0, lista.length - 1)}`;
-
-  // Próximos 2
-  lista.slice(1, 3).forEach(c => {
-    const div = document.createElement("div");
-    div.className = "card proximo";
-    div.style.marginTop = "10px";
-    div.innerHTML = `
-      <div class="patente">🚗 ${c["Patente"] || "-"}</div>
-      <div class="modelo">Modelo: ${c["Modelo"] || "-"}</div>
-    `;
-    siguientes.appendChild(div);
-  });
 }
+
 actualizarVista();
-setInterval(actualizarVista, 3000);
+document.addEventListener('visibilitychange', actualizarVista);
+window.addEventListener('online', actualizarVista);
 
 /* ======================= CONTROLES ======================= */
 function toggleFull(){
-  if(!document.fullscreenElement){ document.documentElement.requestFullscreen().catch(()=>{}); }
+  if(!document.fullscreenElement){ document.documentElement.requestFullscreen?.().catch(()=>{}); }
   else{ document.exitFullscreen().catch(()=>{}); }
 }
 $("#btnFull").addEventListener("click", toggleFull);
 $("#fsFloat").addEventListener("click", toggleFull);
 $("#btnRefresh").addEventListener("click", cargarClima);
 </script>
-<!-- Code injected by live-server -->
-<script>
-	// <![CDATA[  <-- For SVG support
-	if ('WebSocket' in window) {
-		(function () {
-			function refreshCSS() {
-				var sheets = [].slice.call(document.getElementsByTagName("link"));
-				var head = document.getElementsByTagName("head")[0];
-				for (var i = 0; i < sheets.length; ++i) {
-					var elem = sheets[i];
-					var parent = elem.parentElement || head;
-					parent.removeChild(elem);
-					var rel = elem.rel;
-					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
-						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
-						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
-					}
-					parent.appendChild(elem);
-				}
-			}
-			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
-			var address = protocol + window.location.host + window.location.pathname + '/ws';
-			var socket = new WebSocket(address);
-			socket.onmessage = function (msg) {
-				if (msg.data == 'reload') window.location.reload();
-				else if (msg.data == 'refreshcss') refreshCSS();
-			};
-			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
-				console.log('Live reload enabled.');
-				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
-			}
-		})();
-	}
-	else {
-		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
-	}
-	// ]]>
-</script>
+
 </body>
 </html>

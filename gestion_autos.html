@@ -12,16 +12,16 @@
 
   <meta name="theme-color" content="#000000">
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/png" href="img/scanner.png">
   <title>Gestor de Vehículos</title>
 
   <style>
     :root{
-      --brand:#900000; --brand-900:#700000; --ink:#e9ecef; --muted:#b9c0c7;
-      --bg:#0b0b0c; --panel:#0f0f11; --card:#16181b; --card-border:#272a2f;
-      --shadow:0 10px 28px rgba(0,0,0,.45); --shadow-hover:0 14px 40px rgba(0,0,0,.6);
-      --radius:16px; --radius-sm:12px;
+
+
+
+       --radius-sm:12px;
     }
     @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
     html,body{height:100%}
@@ -50,66 +50,13 @@
     .back:active{transform:translateY(1px)}
     .footer{text-align:center;color:#8c96a3;font-size:12px;margin:24px 0 40px}
     .footer strong{color:#cfd6de}
-
-    /* Modal acceso */
-    #auth-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9999;backdrop-filter:blur(2px)}
-    #auth-card{background:#111;border:2px solid var(--brand);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.6);width:min(92vw,420px);color:#fff}
-    #auth-head{padding:16px 18px;background:linear-gradient(0deg,var(--brand-900),var(--brand));border-bottom:2px solid #000;border-radius:12px 12px 0 0}
-    #auth-head h3{margin:0;font-size:18px;letter-spacing:.4px}
-    #auth-body{padding:16px 18px}
-    .auth-row{display:flex;gap:10px;align-items:center;margin:10px 0}
-    .auth-input{flex:1;padding:12px;border-radius:10px;border:1px solid #444;background:#0c0c0e;color:#fff;font-size:15px}
-    .auth-btn{padding:12px 14px;border-radius:10px;border:2px solid var(--brand);background:#0c0c0e;color:#fff;font-weight:800;cursor:pointer}
-    .auth-btn:hover{background:var(--brand)}
-    .auth-hint{color:#b9c0c7;font-size:13px;margin-top:6px}
-    .auth-actions{display:flex;gap:10px;margin-top:12px}
-    .auth-secondary{background:#15171a;border-color:#3a3e45}
-    .shake{animation:shake .3s linear}
-    @keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}100%{transform:translateX(0)}}
   </style>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
 </head>
 <body>
   <!-- Topbar -->
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
-
-  <!-- Modal de autenticación (usuario + contraseña) -->
-  <div id="auth-overlay" role="dialog" aria-modal="true">
-    <div id="auth-card">
-      <div id="auth-head"><h3>🔐 Acceso protegido</h3></div>
-      <div id="auth-body">
-        <form id="auth-form" autocomplete="on">
-          <label for="auth-user">Usuario</label>
-          <div class="auth-row">
-            <input id="auth-user" name="username" type="text"
-                   class="auth-input"
-                   placeholder="tu@correo.com (o usuario)"
-                   inputmode="email" autocapitalize="none" autocorrect="off"
-                   autocomplete="username" />
-          </div>
-
-          <label for="auth-pass">Contraseña</label>
-          <div class="auth-row">
-            <input id="auth-pass" name="password" type="password"
-                   class="auth-input"
-                   placeholder="••••••••"
-                   autocomplete="current-password" />
-            <button id="auth-ok" class="auth-btn" type="submit">Entrar</button>
-          </div>
-        </form>
-
-        <div class="auth-actions">
-          <button id="auth-show" class="auth-btn auth-secondary" type="button" title="Mostrar/ocultar">👁️</button>
-          <!-- Dejo estos por si luego activas WebAuthn real -->
-          <button id="auth-bio" class="auth-btn auth-secondary" type="button" title="Usar Face ID / Huella">🔒 Face ID / Huella</button>
-          <button id="auth-remember" class="auth-btn auth-secondary" type="button" title="Recordar este dispositivo">📱 Recordar</button>
-        </div>
-
-        <div id="auth-msg" class="auth-hint">
-          Consejo: guarda la contraseña en el gestor (iCloud/Google). La próxima vez el teléfono usará Face ID/huella para autocompletar.
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- Contenido principal (SIN cambios de funciones) -->
   <div class="wrapper">
@@ -263,74 +210,6 @@
         EXTERN.has(u?.href) || EXTERN.has(fileName(u));
       if (sameOrigin(u) && !isExternalWhitelisted) a.removeAttribute('target');
     });
-  })();
-  </script>
-
-  <!-- Login simple con gestor de contraseñas (Face ID / Huella via autocompletar) -->
-  <script>
-  (function () {
-    const CLAVE = "informes@";              // tu clave actual
-    const SESSION_HOURS = 12;               // recuerda acceso por 12h
-    const STORAGE_KEY = 'ga_auth_until';
-
-    const $ = (id) => document.getElementById(id);
-    const overlay = $('auth-overlay');
-    const form = $('auth-form');
-    const userInput = $('auth-user');
-    const passInput = $('auth-pass');
-    const btnShow = $('auth-show');
-    const msg = $('auth-msg');
-
-    const now = () => Date.now();
-    const ms = (h) => h*60*60*1000;
-    const isSessionValid = () => now() < Number(localStorage.getItem(STORAGE_KEY) || 0);
-    const rememberSession = () => localStorage.setItem(STORAGE_KEY, String(now() + ms(SESSION_HOURS)));
-    const openGate = () => { overlay.style.display='flex'; setTimeout(()=>userInput?.focus(), 50); };
-    const closeGate = () => { overlay.style.display='none'; };
-    const wrong = () => {
-      const card = $('auth-card'); if (!card) return;
-      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-      msg.textContent = 'Contraseña incorrecta. Intenta nuevamente.';
-    };
-
-    // Mostrar/ocultar password
-    btnShow?.addEventListener('click', ()=>{
-      passInput.type = passInput.type === 'password' ? 'text' : 'password';
-    });
-
-    // Envío del formulario (login)
-    form?.addEventListener('submit', async (e)=>{
-      e.preventDefault();
-      const username = (userInput.value || '').trim() || 'usuario';
-      const password = passInput.value || '';
-
-      // Validación local (igual que antes, pero sin prompt)
-      if (password === CLAVE) {
-        rememberSession();
-        closeGate();
-        msg.textContent = 'Acceso concedido.';
-
-        // OPCIONAL: intentar guardar con Credential Management API (Chrome/Android)
-        try {
-          if ('PasswordCredential' in window && 'credentials' in navigator) {
-            const cred = new window.PasswordCredential({
-              id: username,
-              name: username,
-              password
-            });
-            await navigator.credentials.store(cred);
-          }
-          // En iOS/Safari, iCloud Keychain muestra su propio diálogo al detectar el form.
-        } catch (err) {
-          console.debug('No se pudo guardar en Credential Management API:', err);
-        }
-
-      } else {
-        wrong();
-      }
-    });
-   // Abrir modal al cargar si no hay sesión
-    if (!isSessionValid()) openGate();
   })();
   </script>
 </body>

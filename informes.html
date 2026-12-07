@@ -10,20 +10,11 @@
 
   <meta name="theme-color" content="#000000">
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
   <title>Informe de Diagnóstico</title>
 
-  <style>
-    #auth-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:99999;backdrop-filter:blur(2px)}
-    #auth-card{background:#fff;width:min(92vw,380px);border:1px solid #000;border-radius:10px;padding:18px;box-shadow:0 4px 0 #000;font-family:Arial,sans-serif}
-    #auth-card h3{margin:0 0 10px;font-size:18px}
-    #auth-card .row{margin:8px 0}
-    #auth-card input[type=text],#auth-card input[type=password]{width:100%;padding:10px;font-size:16px;border:1px solid #000;border-radius:6px}
-    #auth-card button{margin-top:10px;width:100%;padding:10px;font-size:14px;cursor:pointer;border:1px solid #000;border-radius:6px;background:#fff;box-shadow:0 2px 0 #000}
-    #auth-error{color:#b30000;font-size:12px;height:16px;margin-top:6px;font-weight:bold}
-    .shake{animation:shake .2s linear 2}
-    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-
+  <link rel="stylesheet" href="/css/styles.css" media="screen">
+<style>
     /* Modal de coincidencias OT - SIMPLIFICADO */
     #modal-coincidencias{
       position:fixed;
@@ -238,7 +229,6 @@
       body { margin: 0; padding: 0; box-shadow: none; border: none; }
       .fab { display: none !important; }
       #modal-coincidencias { display: none !important; }
-      #auth-overlay { display: none !important; }
       .no-print { display: none !important; }
       .reinicio-indicator { display: none !important; }
       .sync-indicator { display: none !important; }
@@ -573,27 +563,18 @@
       background: #555;
     }
   </style>
+<script src="js/guardado.js" defer></script>
+<script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 
-<body>
+<body class="report-editor">
+  <header class="topbar no-print">Editor de informes</header>
   <!-- Indicador de reinicio OT -->
   <div class="reinicio-indicator" id="reinicioIndicator">🔄 Nueva OT en <span id="tiempoRestante">60</span>s</div>
   
   <!-- Indicador de sincronización -->
   <div class="sync-indicator" id="syncIndicator">🔄 Sincronizado</div>
-
-  <!-- Modal auth -->
-  <div id="auth-overlay" aria-hidden="true">
-    <div id="auth-card">
-      <h3>Acceso</h3>
-      <p style="margin:0 0 6px; font-size:13px">Ingresa tus credenciales para continuar.</p>
-      <div class="row"><input id="auth-user" name="username" type="text" inputmode="email" autocapitalize="none" autocorrect="off" placeholder="tu@correo.com" autocomplete="username" /></div>
-      <div class="row"><input id="auth-pin" name="password" type="password" autocomplete="current-password" placeholder="••••••••" /></div>
-      <div id="auth-error"></div>
-      <button id="auth-btn">Entrar</button>
-      <p style="font-size:11px;opacity:.7;margin-top:8px">Cerrar sesión: <b>Ctrl+L</b></p>
-    </div>
-  </div>
 
   <!-- MODAL DE COINCIDENCIAS OT - SIMPLIFICADO -->
   <div id="modal-coincidencias">
@@ -696,74 +677,6 @@
       <strong>NOTA: COMPROBANTE VALIDO PARA SEGUNDO SCANNER (7 DÍAS)</strong>
     </div>
   </div>
-
-  <!-- ====== AUTH ====== -->
-  <script>
-    (function(){
-      // SHA-256("informes@")
-      const PASS_HASH = "76c4d54885353802045d21b7b97d9b892f5b7c72fd0eff29f366d9d44dd0b0cd";
-      const HOURS_VALID = 12;
-      const storeKey = "auth_until_ts";
-      const STORAGE = localStorage;
-
-      const $ov = document.getElementById('auth-overlay');
-      const $user = document.getElementById('auth-user');
-      const $pin = document.getElementById('auth-pin');
-      const $btn = document.getElementById('auth-btn');
-      const $err = document.getElementById('auth-error');
-
-      const now = () => Date.now();
-      const isAuthed = () => {
-        const until = parseInt(STORAGE.getItem(storeKey) || "0", 10);
-        return until && until > now();
-      };
-      const setAuthed = (h) => STORAGE.setItem(storeKey, String(now() + (h||HOURS_VALID)*3600*1000));
-      const logout = () => { STORAGE.removeItem(storeKey); sessionStorage.removeItem(storeKey); location.reload(); };
-
-      async function sha256Hex(text){
-        const enc = new TextEncoder().encode(text);
-        const buf = await crypto.subtle.digest("SHA-256", enc);
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-      }
-
-      async function tryLogin(){
-        $err.textContent = "";
-        const pin = ($pin.value || "").trim();
-        if (!pin) { $err.textContent = "Ingresa la clave."; $pin.focus(); return; }
-        const h = await sha256Hex(pin);
-        if (h === PASS_HASH){
-          setAuthed(HOURS_VALID);
-          $ov.style.display = "none";
-          $ov.setAttribute("aria-hidden","true");
-          try{
-            if ('PasswordCredential' in window && 'credentials' in navigator){
-              const username = ($user.value || 'usuario').trim();
-              const cred = new window.PasswordCredential({ id: username, name: username, password: pin });
-              await navigator.credentials.store(cred);
-            }
-          }catch(e){}
-        } else {
-          $err.textContent = "Clave incorrecta.";
-          const card = document.getElementById('auth-card');
-          card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-          $pin.select();
-        }
-      }
-
-      if (!isAuthed()){
-        $ov.style.display = "flex";
-        $ov.setAttribute("aria-hidden","false");
-        setTimeout(()=> ($user.value ? $pin.focus() : $user.focus()), 0);
-      }
-
-      $btn.addEventListener('click', tryLogin);
-      $pin.addEventListener('keydown', (e)=>{ if (e.key === 'Enter') tryLogin(); });
-
-      document.addEventListener('keydown', (e)=>{
-        if (e.ctrlKey && (e.key === 'l' || e.key === 'L')) { e.preventDefault(); logout(); }
-      });
-    })();
-  </script>
 
   <!-- ====== Script principal MODIFICADO ====== -->
   <script>
@@ -1397,7 +1310,7 @@
           if (registro.Detalle) {
             const detallePreview = registro.Detalle.length > 40 ? 
               registro.Detalle.substring(0, 40) + '...' : registro.Detalle;
-            detalleContenido += `<div style="margin-top: 2px; color: #0c5460; font-size: 11px;"><strong>Detalle:</strong> ${detallePreview}</div>`;
+            detalleContenido += `<div style="margin-top: 2px; color: #0c5460; font-size: 11px;"><strong>Detalle:</strong> ${TallerSecurity.html(detallePreview)}</div>`;
           }
           
           if (registro.Valor_Final) {
@@ -1409,23 +1322,23 @@
           if (registro.Detalle_Estado) {
             const detallePreview = registro.Detalle_Estado.length > 40 ? 
               registro.Detalle_Estado.substring(0, 40) + '...' : registro.Detalle_Estado;
-            detalleContenido += `<div style="margin-top: 4px; color: #666; font-size: 11px;"><strong>Trabajo:</strong> ${detallePreview}</div>`;
+            detalleContenido += `<div style="margin-top: 4px; color: #666; font-size: 11px;"><strong>Trabajo:</strong> ${TallerSecurity.html(detallePreview)}</div>`;
           }
         }
         
         li.innerHTML = `
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <div>
-              <strong style="font-size: 13px; color: #1d3053;">OT: ${otFormateada}</strong>
+              <strong style="font-size: 13px; color: #1d3053;">OT: ${TallerSecurity.html(otFormateada)}</strong>
               <div style="font-size: 11px; color: #666; margin-top: 2px;">
-                ${fecha} | ${registro.Marca || ''} ${registro.Modelo || ''}
+                ${TallerSecurity.html(fecha)} | ${TallerSecurity.html(registro.Marca || '')} ${TallerSecurity.html(registro.Modelo || '')}
               </div>
             </div>
-            <span class="fuente ${claseFuente}">${fuente}</span>
+            <span class="fuente ${claseFuente}">${TallerSecurity.html(fuente)}</span>
           </div>
           
           <div style="font-size: 11px; margin-top: 4px; color: #444;">
-            <strong>Patente:</strong> ${registro.Patente || registro.patente || ''}
+            <strong>Patente:</strong> ${TallerSecurity.html(registro.Patente || registro.patente || '')}
           </div>
           
           ${detalleContenido}
@@ -1568,6 +1481,7 @@
 
     // Función para guardar en Google Sheets
     async function guardarEnGoogleSheetsYImprimir() {
+      if (isSaving) return;
       const datos = recogerDatosInforme();
       
       if(!datos.patente || datos.patente.length < 3){
@@ -1579,7 +1493,7 @@
       const tieneDatosDiagnostico = datos.codigo.trim() || datos.detalle.trim() || 
                                    datos.posibles_causas.trim() || datos.recomendaciones.trim();
       
-      if(!tieneDatosDiagnostico && !datos.valor_final.trim()){
+      if(!Guardado.isPending() && !tieneDatosDiagnostico && !datos.valor_final.trim()){
         if(!confirm("No hay datos de diagnóstico. ¿Continuar?")){
           return;
         }
@@ -1593,26 +1507,48 @@
       botonGuardar.disabled = true;
       
       try{
+        let confirmedOT = datos.OT;
         const formData = new URLSearchParams();
         for (const key in datos) {
           formData.append(key, datos[key]);
         }
         
         // Guardar en Google Sheets
-        await fetch(API_URL, {
+        if (!await Guardado.send(signal => fetch(API_URL, {
+          signal,
           method: "POST",
           mode: 'no-cors',
           headers: { 
             "Content-Type": "application/x-www-form-urlencoded"
           },
           body: formData.toString()
-        });
+        }), async (sent, values, signal) => {
+          confirmedOT = sent.OT;
+          const timestamp = Date.now();
+          const response = await fetch(`${API_URL}?action=buscarPorPatente&patente=${encodeURIComponent(sent.patente)}&t=${timestamp}`, {cache: "no-store", signal});
+          if (!response.ok) return false;
+          const result = await response.json();
+          const rows = Array.isArray(result) ? result : result.registros;
+          const fields = {
+            codigo: 'Codigo', detalle: 'Detalle', marca: 'Marca', modelo: 'Modelo',
+            ano: 'Ano', km: 'Kilometraje', motor: 'Motor', valor_area: 'Valor_Area',
+            posibles_causas: 'Posibles_Causas', recomendaciones: 'Recomendaciones',
+            valor_final: 'Valor_Final'
+          };
+          return Array.isArray(rows) && rows.some(row =>
+            row.Fuente === 'DatosInforme' &&
+            String(row.OT ?? row.ot ?? '').padStart(6, '0') === String(sent.OT).padStart(6, '0') &&
+            Object.entries(fields).every(([key, column]) =>
+              String(row[column] ?? row[key] ?? '').trim() === sent[key]));
+        }, async () => datos, datos.patente)) return;
         
+        botonGuardar.disabled = true;
+
         // 🔥 NOTIFICAR A OTRAS PESTAÑAS QUE SE GUARDÓ
         notificarGuardadoCompletado(datos.patente);
         
         // Mostrar confirmación
-        const confirmado = confirm(
+        const confirmado = confirmedOT === datos.OT && confirm(
           `✅ Informe guardado\n\n` +
           `OT: ${datos.OT}\n` +
           `Patente: ${datos.patente}\n` +
@@ -1625,32 +1561,25 @@
           }, 500);
         }
         
-        // Solo después de guardar e imprimir (o cancelar), preparar para nueva OT
-        setTimeout(async () => {
-          // Generar nueva OT
-          await cargarSiguienteOT();
-          
-          // IMPORTANTE: NO BORRAR LOS DATOS DEL FORMULARIO
-          // Los datos SE MANTIENEN para el próximo diagnóstico
-          
-          // Preparar para nuevo registro
-          modoNuevoRegistro = true;
-          registroSeleccionado = null;
-          
-          // Reiniciar el contador de reinicio automático
-          reiniciarContadorReinicio();
-          
-          mostrarMensajeExito("✅ Nueva OT lista");
-          
-        }, confirmado ? 1500 : 500);
+        if (confirmedOT !== datos.OT) {
+          mostrarMensajeExito("Informe verificado. Consulta la OT " + confirmedOT + " en el historial.");
+        }
+
+        // Preparar la próxima OT cuando termine la acción de impresión.
+        await new Promise(resolve => setTimeout(resolve, confirmado ? 1500 : 500));
+        await cargarSiguienteOT();
+        modoNuevoRegistro = true;
+        registroSeleccionado = null;
+        reiniciarContadorReinicio();
+        mostrarMensajeExito("✅ Nueva OT lista");
         
       }catch(error){
-        console.error("Error guardando:", error);
+        Guardado.report(error);
         
         const opcion = confirm(
-          "⚠️ Error al guardar.\n\n" +
+          error.message + "\n\n" +
           "¿Imprimir de todos modos?\n\n" +
-          "Cancelar: Mantiene datos para intentar nuevamente."
+          "Cancelar: conserva el formulario para verificar el guardado."
         );
         
         if(opcion){
@@ -2175,5 +2104,10 @@
       }
     }
   </script>
+<script>
+document.addEventListener('DOMContentLoaded', () => Guardado.restore(
+  ['codigo_area', 'detalle_area', 'patente', 'marca', 'modelo', 'ano', 'km', 'motor', 'valor_area', 'causas', 'recomendaciones', 'valor_final'], document.querySelector('.boton-imprimir')
+));
+</script>
 </body>
 </html>

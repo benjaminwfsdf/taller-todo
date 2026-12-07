@@ -2,15 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Paso 2 · Evidencia</title>
 
 <style>
-:root{
-  --brand:#900000;--ink:#e9ecef;
-  --bg:#0b0b0c;--panel:#0f0f11;
-  --card:#16181b;--card-border:#272a2f;
-}
+
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 .topbar{background:#000;color:#fff;text-align:center;padding:14px;border-bottom:4px solid var(--brand);font-weight:700}
@@ -23,6 +19,9 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 .btn:hover{background:var(--brand)}
 input{font-size:16px}
 </style>
+<script src="js/aceite.js"></script>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
 </head>
 
 <body>
@@ -48,7 +47,7 @@ input{font-size:16px}
   <input type="file" id="fotoFiltro" accept="image/*" required>
 </div>
 
-<button class="btn" onclick="enviar()">Guardar y continuar</button>
+<button class="btn" id="guardarAceite">Guardar y continuar</button>
 
 </div>
 </div>
@@ -58,60 +57,21 @@ input{font-size:16px}
 const API_URL = "https://script.google.com/macros/s/AKfycby7lJV9f1He8IckUnHJTWz6IeQl1b_BVK57l6UoA14sQqX-mcCcmjEfTuS3VwjOEyq1-w/exec";
 
 const id = sessionStorage.getItem("aceite_id");
-if(!id){
-  alert("Sesión perdida. Vuelve a iniciar el servicio.");
-  location.href="aceite_nuevo.html";
+
+async function enviar() {
+  const action = "subir_fotos";
+  const aceite = document.getElementById("fotoAceite").files[0];
+  const filtro = document.getElementById("fotoFiltro").files[0];
+  const checking = Aceite.hasWrite(id, action);
+  if (!checking && (!aceite || !filtro)) throw new Error("Debes seleccionar ambas fotos.");
+  await Aceite.save(API_URL, {
+    action, id_servicio: id,
+    foto_aceite: checking ? "" : await Aceite.encode(aceite),
+    foto_filtro: checking ? "" : await Aceite.encode(filtro)
+  }, {post: true, photos: ["p2_foto_aceite_url", "p2_foto_filtro_url"]});
+  Aceite.next("aceite_paso3.html");
 }
-
-function toBase64(file){
-  return new Promise((resolve,reject)=>{
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result.split(",")[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-async function enviar(){
-  const a = fotoAceite.files[0];
-  const f = fotoFiltro.files[0];
-
-  if(!a || !f){
-    alert("Debes seleccionar ambas fotos");
-    return;
-  }
-
-  // 🔒 Desactivar botón para evitar doble envío
-  document.querySelector(".btn").disabled = true;
-  document.querySelector(".btn").innerText = "Subiendo evidencia…";
-
-  const payload = {
-    action: "subir_fotos",
-    id_servicio: id,
-    foto_aceite: await toBase64(a),
-    foto_filtro: await toBase64(f)
-  };
-
-  /*
-    ⚠️ IMPORTANTE
-    No esperamos respuesta porque el navegador la bloquea (CORS),
-    PERO el backend sí recibe y procesa correctamente.
-  */
-  try{
-    fetch(API_URL,{
-      method: "POST",
-      body: JSON.stringify(payload)
-    });
-  }catch(e){
-    // ❌ NO mostramos error porque es falso (las fotos sí se suben)
-    console.warn("Fetch bloqueado por CORS, pero enviado igual");
-  }
-
-  // ✅ Avanzamos igual
-  setTimeout(()=>{
-    location.href = "aceite_paso3.html";
-  }, 1200);
-}
+Aceite.setup(document.getElementById("guardarAceite"), enviar);
 </script>
 
 </body>

@@ -2,15 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Paso 4 · Filtro de aceite</title>
 
 <style>
-:root{
-  --brand:#900000;--ink:#e9ecef;
-  --bg:#0b0b0c;--panel:#0f0f11;
-  --card:#16181b;--card-border:#272a2f;
-}
+
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 .topbar{background:#000;color:#fff;text-align:center;padding:14px;border-bottom:4px solid var(--brand);font-weight:700}
@@ -26,6 +22,9 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 .btn:hover{background:var(--brand)}
 .btn:disabled{opacity:.6}
 </style>
+<script src="js/aceite.js"></script>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
 </head>
 
 <body>
@@ -63,7 +62,7 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 
   <div id="error" class="error">❌ Debes confirmar todos los pasos</div>
 
-  <button class="btn" onclick="guardar()">Guardar y continuar</button>
+  <button class="btn" id="guardarAceite">Guardar y continuar</button>
 
 </div>
 </div>
@@ -73,54 +72,33 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 const API_URL = "https://script.google.com/macros/s/AKfycbyCWZr55wnOeEs4xkNqspybet5jJ3MYJZor1wztE-3WdgBAjXTAXOPL8wT1d-sgFP9ODw/exec";
 const id = sessionStorage.getItem("aceite_id");
 
-function toBase64(file){
-  return new Promise(resolve=>{
-    const r = new FileReader();
-    r.onload = ()=>resolve(r.result.split(",")[1]);
-    r.readAsDataURL(file);
-  });
-}
-
-function post(payload){
-  return fetch(API_URL,{
-    method:"POST",
-    body: JSON.stringify(payload)
-  });
-}
-
-async function guardar(){
-
-  if(!(filtro_viejo.checked && sello_viejo.checked && filtro_nuevo.checked)){
-    error.style.display="block";
-    return;
+async function guardar() {
+  if (!(filtro_viejo.checked && sello_viejo.checked && filtro_nuevo.checked)) {
+    document.getElementById("error").style.display = "block";
+    throw new Error("Completa las comprobaciones obligatorias.");
   }
-
-  const btn = document.querySelector(".btn");
-  btn.disabled = true;
-  btn.innerText = "Guardando…";
-
-  // 1️⃣ Guardar checklist (POST)
-  await post({
+  const file = document.getElementById("fotoFiltro").files[0];
+  const action = "subir_foto_paso4";
+  const checking = Aceite.hasWrite(id, action);
+  const base64 = checking ? "" : await Aceite.encode(file);
+  await Aceite.save(API_URL, {
     action: "actualizar_servicio",
     id_servicio: id,
     p4_filtro_viejo_retirado: "SI",
     p4_sello_viejo_retirado: "SI",
     p4_filtro_nuevo_instalado: "SI"
-  });
-
-  // 2️⃣ Guardar foto (POST)
-  if(fotoFiltro.files.length){
-    const base64 = await toBase64(fotoFiltro.files[0]);
-    await post({
-      action: "subir_foto_paso4",
-      id_servicio: id,
-      foto_filtro_instalado: base64
-    });
+  }, {post: true});
+  if (!file && !checking && Aceite.expectsPhoto("fotoFiltro")) {
+    throw new Error("Vuelve a seleccionar la foto del borrador o quítala para continuar.");
   }
-
-  // 3️⃣ Continuar
-  location.href = "aceite_paso5.html";
+  if (file || checking) {
+    await Aceite.save(API_URL, {
+      action, id_servicio: id, foto_filtro_instalado: base64
+    }, {post: true, photos: ["p4_foto_filtro_url"]});
+  }
+  Aceite.next("aceite_paso5.html");
 }
+Aceite.setup(document.getElementById("guardarAceite"), guardar);
 </script>
 
 </body>

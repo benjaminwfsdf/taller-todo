@@ -14,17 +14,11 @@
 
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/png" href="img/scanner.png">
   <title>Actualizar Estado del Vehículo</title>
   <style>
-    :root{
-      --brand:#900000; --brand-900:#700000;
-      --ink:#e9ecef; --muted:#b9c0c7;
-      --bg:#0b0b0c; --panel:#0f0f11;
-      --card:#16181b; --card-border:#272a2f;
-      --radius:16px; --shadow:0 10px 28px rgba(0,0,0,.45);
-    }
+
     html,body{height:100%}
     body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
     .topbar{background:#000;color:#fff;text-align:center;padding:14px 10px;font-weight:700;letter-spacing:.6px;border-bottom:4px solid var(--brand)}
@@ -51,6 +45,9 @@
     .status{text-align:center;margin-top:12px;font-weight:800}
     .footer{text-align:center;color:#8c96a3;font-size:12px;margin:12px 0 0}
   </style>
+<script src="js/guardado.js" defer></script>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
 </head>
 <body>
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
@@ -93,22 +90,29 @@
       const mensajeEl = document.getElementById("mensaje");
       if (!patente) { alert("⚠️ Ingresa la patente."); return; }
 
-      mensajeEl.style.color = "#cfd6de";
-      mensajeEl.textContent = "⏳ Enviando...";
-
       try {
-        await fetch(WEBAPP_URL, {
+        if (!await Guardado.send(signal => fetch(WEBAPP_URL, {
+          signal,
           method: "POST",
           mode: "no-cors",
           body: JSON.stringify({ patente, estado, detalle_estado: "" })
-        });
-        mensajeEl.style.color = "#3ddc97";
-        mensajeEl.textContent = "✅ Estado enviado. (El backend actualiza y envía WhatsApp).";
+        }), async (sent, values, signal) => {
+          const saved = sent || {patente: values.patente?.trim().toUpperCase(), estado: values.estado};
+          if (!saved.patente) return false;
+          const response = await fetch(`${WEBAPP_URL}?action=buscarPorPatente&patente=${encodeURIComponent(saved.patente)}&t=${Date.now()}`, {cache: 'no-store', signal});
+          if (!response.ok) return false;
+          const result = await response.json();
+          const rows = result.registros;
+          if (!result.success || !Array.isArray(rows)) return false;
+          const latest = rows.filter(row => row.Fuente === "Hoja1")
+            .sort((a, b) => new Date(b.Fecha || 0) - new Date(a.Fecha || 0))[0];
+          return String(latest?.Estado || "").trim().toUpperCase() === saved.estado;
+        }, async () => ({patente, estado}), patente)) return;
+        mensajeEl.textContent = "Estado verificado en el historial. El aviso de WhatsApp queda pendiente de verificación.";
         document.getElementById("patente").value = "";
         document.getElementById("estado").value = "REPARACIÓN";
       } catch (e) {
-        mensajeEl.style.color = "#ff6b6b";
-        mensajeEl.textContent = "❌ Error de red: " + e.message;
+        Guardado.report(e);
       }
     }
   </script>
@@ -184,5 +188,10 @@
 })();
 </script>
 
+<script>
+document.addEventListener('DOMContentLoaded', () => Guardado.restore(
+  ['patente', 'estado'], document.querySelector('#btnGuardar'), {status: document.getElementById('mensaje')}
+));
+</script>
 </body>
 </html>

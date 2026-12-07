@@ -2,15 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cierre · Cambio de Aceite</title>
 
   <style>
-    :root{
-      --brand:#900000;--ink:#e9ecef;--muted:#b9c0c7;
-      --bg:#0b0b0c;--panel:#0f0f11;--card:#16181b;--card-border:#272a2f;
-      --radius:16px;
-    }
+
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
     .topbar{background:#000;color:#fff;text-align:center;padding:14px;border-bottom:4px solid var(--brand);font-weight:700}
@@ -36,6 +32,9 @@
     .muted{color:var(--muted);font-size:13px}
     .link{word-break:break-all;font-size:13px;color:#9fd0ff}
   </style>
+<script src="js/aceite.js"></script>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
 </head>
 
 <body>
@@ -50,23 +49,27 @@
 </div>
 
 <div class="card">
-  <label>Observaciones finales</label>
-  <textarea id="obs" placeholder="EJ: TODO OK, SIN FUGAS"></textarea>
+  <div id="datosCierre">
+    <label for="obs">Observaciones finales</label>
+    <textarea id="obs" placeholder="EJ: TODO OK, SIN FUGAS"></textarea>
 
-  <label>Próximo cambio (KM)</label>
-  <input id="kmprox" type="number" placeholder="EJ: 10000">
+    <label for="kmprox">Próximo cambio (KM)</label>
+    <input id="kmprox" type="number" placeholder="EJ: 10000">
+  </div>
 
-  <button class="btn" onclick="cerrarServicio()">
+  <button class="btn" id="guardarAceite">
     Cerrar servicio y generar QR
   </button>
 </div>
 
 <div id="qrbox" class="qrbox">
-  <strong>📲 Registro para el cliente</strong>
+  <strong>Servicio finalizado · Registro para el cliente</strong>
   <div class="muted">Escanea o comparte este QR</div>
-  <canvas id="qr"></canvas>
-  <div class="link" id="link"></div>
-  <button class="btn" onclick="copiar()">Copiar link</button>
+  <canvas id="qr" role="img" aria-label="Código QR del registro público"></canvas>
+  <p id="qrError" class="muted" hidden>Puedes compartir el registro con el enlace público.</p>
+  <p><a class="link" id="link" target="_blank" rel="noopener"></a></p>
+  <button type="button" class="btn" id="copiarEnlace">Copiar enlace</button>
+  <p id="estadoEnlace" class="app-status" role="status" hidden></p>
   <a class="btn" href="checklist.html"
      style="display:block;margin-top:10px;text-decoration:none">
      Volver
@@ -80,69 +83,73 @@
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec";
 const id = sessionStorage.getItem("aceite_id");
+const submit = document.getElementById("guardarAceite");
+const publicLink = document.getElementById("link");
+const statusCopy = document.getElementById("estadoEnlace");
 
-async function apiGet(params){
-  const res = await fetch(API_URL + "?" + new URLSearchParams(params));
-  return res.json();
-}
+function presentarCierre(serviceId) {
+  Aceite.finish(serviceId);
+  document.getElementById("datosCierre").hidden = true;
+  submit.hidden = true;
 
-async function cerrarServicio(){
-  try{
-    if(!id){
-      alert("Sesión perdida");
-      location.href="aceite_nuevo.html";
-      return;
-    }
+  const url = new URL("aceite_publico.html", location.href);
+  url.searchParams.set("id", serviceId);
+  publicLink.href = url.href;
+  publicLink.textContent = url.href;
+  document.getElementById("qrbox").style.display = "block";
 
-    const observaciones = document.getElementById("obs").value.trim().toUpperCase();
-    const kmProx = document.getElementById("kmprox").value.trim();
-
-    if(!kmProx){
-      alert("Debes indicar el próximo kilometraje");
-      return;
-    }
-
-    // 📅 FECHA REAL DEL CIERRE
-    const hoy = new Date().toISOString().slice(0,10);
-
-    // ✅ GUARDAR EN GOOGLE SHEETS (COLUMNAS EXACTAS)
-    await apiGet({
-      action: "actualizar_servicio",
-      id_servicio: id,
-
-      observaciones_finales: observaciones,
-      proximo_servicio_km: kmProx,
-      fecha_cierre: hoy,
-      estado: "cerrado"
-    });
-
-    // 📲 QR PÚBLICO
-    const urlPublica =
-      `${location.origin}/aceite_publico.html?id=${encodeURIComponent(id)}`;
-
-    new QRious({
-      element: document.getElementById("qr"),
-      value: urlPublica,
-      size: 220
-    });
-
-    document.getElementById("link").innerText = urlPublica;
-    document.getElementById("qrbox").style.display = "block";
-
-  }catch(err){
-    console.error(err);
-    alert("Error de conexión con la API");
+  const qr = document.getElementById("qr");
+  try {
+    new QRious({element: qr, value: url.href, size: 220});
+  } catch {
+    qr.hidden = true;
+    document.getElementById("qrError").hidden = false;
   }
 }
 
-function copiar(){
-  navigator.clipboard.writeText(
-    document.getElementById("link").innerText
-  );
-  alert("Link copiado");
+async function cerrarServicio() {
+  const observaciones = document.getElementById("obs").value.trim().toUpperCase();
+  const kmProx = document.getElementById("kmprox").value.trim();
+  if (!kmProx) throw new Error("Indica el próximo kilometraje.");
+
+  await Aceite.save(API_URL, {
+    action: "actualizar_servicio",
+    id_servicio: id,
+    observaciones_finales: observaciones,
+    proximo_servicio_km: kmProx,
+    fecha_cierre: new Date().toISOString().slice(0, 10),
+    estado: "cerrado"
+  }, {closing: true});
+
+  presentarCierre(id);
+  return "Servicio finalizado. Comparte el registro con el QR o el enlace público.";
+}
+
+async function copiarEnlace() {
+  statusCopy.hidden = false;
+  try {
+    await navigator.clipboard.writeText(publicLink.href);
+    statusCopy.textContent = "Enlace copiado.";
+    statusCopy.dataset.state = "success";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(publicLink);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    statusCopy.textContent = "Enlace seleccionado. Cópialo desde el navegador.";
+    statusCopy.dataset.state = "info";
+  }
+}
+
+const completedId = Aceite.closedId(id);
+Aceite.setup(submit, cerrarServicio, {completed: Boolean(completedId)});
+document.getElementById("copiarEnlace").addEventListener("click", copiarEnlace);
+if (completedId) {
+  presentarCierre(completedId);
+  Aceite.message("Servicio finalizado. Comparte el registro con el QR o el enlace público.", "success");
 }
 </script>
 
 </body>
 </html>
-

@@ -9,11 +9,11 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="theme-color" content="#000000">
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Taller · DPF OFF — Añadir</title>
   <meta name="theme-color" content="#c50000">
   <style>
-    :root{--bg:#0b0b0d;--card:#16171b;--text:#f3f3f3;--muted:#b9b9c1;--accent:#e0001a;--accent2:#ff2f2f;--stroke:#ff1f1f}
+    :root{--text:#f3f3f3;--accent:#e0001a;--accent2:#ff2f2f;--stroke:#ff1f1f}
     body{margin:0;font-family:system-ui,Arial;color:var(--text);background:var(--bg)}
     .top{background:#000;border-bottom:3px solid var(--stroke);padding:10px 16px;text-align:center;font-weight:800;letter-spacing:.08em}
     .top a{color:#fff;text-decoration:none}
@@ -35,6 +35,8 @@
     .msg{margin-top:14px;font-weight:700}
     .ok{color:#39ff78}.err{color:#ffb3b3}
   </style>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
 </head>
 <body>
   <div class="top"><a href="#">WWW.ELSENORDELOSCANER.CL</a></div>
@@ -58,7 +60,7 @@
       <button id="guardar" class="btn">Guardar</button>
       <div id="msg" class="msg"></div>
 
-      <a href="dpf_off.html" class="btn secondary">⬅️ Volver al Menú DPF OFF</a>
+      <a href="dpf_off.html" class="btn btn-back">⬅️ Volver al Menú DPF OFF</a>
     </div>
   </div>
 
@@ -152,4 +154,3 @@ $('guardar').addEventListener('click', async ()=>{
 </script>
 </body>
 </html>
-<script async data-explicit-opt-in="true" data-cookie-opt-in="true" data-deployment-id="dpl_5Ezvn974EpE7kk6z5cRaaLYovtaa" src="https://vercel.live/_next-live/feedback/feedback.js"></script>

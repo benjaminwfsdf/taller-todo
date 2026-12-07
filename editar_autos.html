@@ -9,21 +9,21 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="theme-color" content="#000000">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/png" href="img/scanner.png">
   <title>✏️ Editar Visitas · Vehículos | Walter Uriol</title>
   <style>
     :root {
-      --brand: #900000;
-      --brand-900: #700000;
-      --ink: #e9ecef;
-      --muted: #b9c0c7;
-      --bg: #0b0b0c;
-      --panel: #0f0f11;
-      --card: #16181b;
-      --card-border: #272a2f;
-      --radius: 16px;
-      --shadow: 0 10px 28px rgba(0,0,0,.45);
+
+
+
+
+
+
+
+
+
+
       --ok: #3ddc97;
       --warn: #ffbc49;
       --danger: #ff4d4f;
@@ -366,6 +366,9 @@
       margin: 4px 0;
     }
   </style>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 <body>
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
@@ -382,9 +385,9 @@
         
         <!-- Pestañas de búsqueda -->
         <div class="search-tabs">
-          <div class="search-tab active" data-tab="patente">🔍 Por Patente</div>
-          <div class="search-tab" data-tab="nombre">🧑 Por Nombre</div>
-          <div class="search-tab" data-tab="telefono">📞 Por Teléfono</div>
+          <button type="button" class="search-tab active" data-tab="patente">🔍 Por patente</button>
+          <button type="button" class="search-tab" data-tab="nombre">🧑 Por nombre</button>
+          <button type="button" class="search-tab" data-tab="telefono">📞 Por teléfono</button>
         </div>
         
         <!-- Búsqueda por patente -->
@@ -514,7 +517,7 @@
         </div>
         <input id="kilometraje" class="editable" placeholder="KILOMETRAJE">
         
-        <button class="btn" onclick="guardarCambios()">💾 Guardar cambios</button>
+        <button id="guardarEdicion" class="btn" onclick="guardarCambios()">💾 Guardar cambios</button>
       </div>
 
       <a href="gestion_autos.html" class="btn-secondary">← Volver al Menú Principal</a>
@@ -677,20 +680,26 @@
           ? '<span class="badge-listo">LISTO</span>'
           : estado.toUpperCase() === "REPARACIÓN" 
             ? '<span class="badge-reparacion">REPARACIÓN</span>'
-            : estado;
+            : TallerSecurity.html(estado);
         
         tr.innerHTML = `
-          <td>${v._fila}</td>
+          <td>${TallerSecurity.html(v._fila)}</td>
           <td>${formatearFecha(v["Fecha"])}</td>
-          <td>${v["OrdenTrabajo"] || ""}</td>
-          <td>${v["Nombre"] || ""}</td>
-          <td><strong>${v["Patente"] || ""}</strong></td>
+          <td>${TallerSecurity.html(v["OrdenTrabajo"] || "")}</td>
+          <td>${TallerSecurity.html(v["Nombre"] || "")}</td>
+          <td><strong>${TallerSecurity.html(v["Patente"] || "")}</strong></td>
           <td>${badge}</td>
-          <td>${v["Detalle Estado"] || ""}</td>
-          <td>${v["Kilometraje"] || ""}</td>
+          <td>${TallerSecurity.html(v["Detalle Estado"] || "")}</td>
+          <td>${TallerSecurity.html(v["Kilometraje"] || "")}</td>
         `;
         
+        tr.tabIndex = 0;
         tr.addEventListener("click", () => cargarEnFormulario(v));
+        tr.addEventListener("keydown", event => {
+          if (!["Enter", " "].includes(event.key)) return;
+          event.preventDefault();
+          cargarEnFormulario(v);
+        });
         tbody.appendChild(tr);
       });
       
@@ -724,6 +733,8 @@
     
     // Guardar cambios
     async function guardarCambios() {
+      const button = document.getElementById("guardarEdicion");
+      if (button.disabled) return;
       if (!visitaSeleccionada) {
         toast("Primero selecciona una visita", true);
         return;
@@ -757,6 +768,7 @@
         kilometraje: document.getElementById("kilometraje").value.trim()
       };
       
+      button.disabled = true;
       try {
         const res = await fetch(API_URL, {
           method: "POST",
@@ -764,6 +776,7 @@
           body: JSON.stringify(payload)
         });
         
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         
         if (data.estado === "OK") {
@@ -779,7 +792,9 @@
         
       } catch (e) {
         console.error("Error guardando cambios:", e);
-        toast("Error de conexión al guardar", true);
+        toast("Confirmación pendiente. Comprueba la visita antes de repetir el guardado.", true);
+      } finally {
+        button.disabled = false;
       }
     }
     

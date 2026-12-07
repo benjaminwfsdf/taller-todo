@@ -4,7 +4,7 @@
   <link rel="manifest" href="manifest.json">
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,19 +16,7 @@
 
   <title>Buscar Informes por Patente</title>
   <style>
-    :root{
-      --brand:#900000;
-      --brand-900:#700000;
-      --ink:#e9ecef;
-      --muted:#b9c0c7;
-      --bg:#0b0b0c;
-      --panel:#0f0f11;
-      --card:#16181b;
-      --card-border:#272a2f;
-      --shadow:0 10px 28px rgba(0,0,0,.45);
-      --shadow-hover:0 14px 40px rgba(0,0,0,.6);
-      --radius:16px;
-    }
+
 
     * {
       box-sizing: border-box;
@@ -419,6 +407,9 @@
       }
     }
   </style>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 <body>
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
@@ -538,7 +529,6 @@
         }
         
         const data = await response.json();
-        console.log("Respuesta de la API:", data);
         
         let informes = [];
         if (data.success && Array.isArray(data.registros)) {
@@ -567,7 +557,7 @@
         console.error("Error al buscar informes:", error);
         resultadosDiv.innerHTML = `
           <div class="no-results">
-            ❌ Error al buscar informes: ${error.message}<br>
+            ❌ Error al buscar informes: ${TallerSecurity.html(error.message)}<br>
             <button class="btn" onclick="buscarInformes()" style="margin-top: 10px;">Reintentar</button>
           </div>
         `;
@@ -581,7 +571,7 @@
       if (informes.length === 0) {
         resultadosDiv.innerHTML = `
           <div class="no-results">
-            No se encontraron informes de diagnóstico para la patente: <strong>${patenteBuscada}</strong>
+            No se encontraron informes de diagnóstico para la patente: <strong>${TallerSecurity.html(patenteBuscada)}</strong>
           </div>
         `;
         return;
@@ -589,7 +579,7 @@
       
       let html = `
         <div style="color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 16px; width: 100%;">
-          📊 ${informes.length} informe(s) de diagnóstico encontrado(s) para: <span style="color: #00ff8c;">${patenteBuscada}</span>
+          📊 ${informes.length} informe(s) de diagnóstico encontrado(s) para: <span style="color: #00ff8c;">${TallerSecurity.html(patenteBuscada)}</span>
         </div>
       `;
       
@@ -619,57 +609,57 @@
             <div class="result-header">
               <div style="flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
                 <span class="result-title">Informe de Diagnóstico</span>
-                ${otFormateada !== "N/A" ? `<span class="ot-badge" title="Orden de Trabajo">OT: ${otFormateada}</span>` : ''}
+                ${otFormateada !== "N/A" ? `<span class="ot-badge" title="Orden de Trabajo">OT: ${TallerSecurity.html(otFormateada)}</span>` : ''}
                 ${esMasReciente ? '<span class="badge">MÁS RECIENTE</span>' : ''}
               </div>
-              <div class="result-date">📅 ${formatearFecha(fecha)}</div>
+              <div class="result-date">📅 ${TallerSecurity.html(formatearFecha(fecha))}</div>
             </div>
             
             <div class="data-grid">
               <div class="data-item">
                 <span class="data-label">Patente</span>
-                <span class="data-value" style="font-weight: 700; color: #00ff8c;">${patente}</span>
+                <span class="data-value" style="font-weight: 700; color: #00ff8c;">${TallerSecurity.html(patente)}</span>
               </div>
               
               <div class="data-item">
                 <span class="data-label">Marca</span>
-                <span class="data-value">${marca}</span>
+                <span class="data-value">${TallerSecurity.html(marca)}</span>
               </div>
               
               <div class="data-item">
                 <span class="data-label">Modelo</span>
-                <span class="data-value">${modelo}</span>
+                <span class="data-value">${TallerSecurity.html(modelo)}</span>
               </div>
               
               <div class="data-item">
                 <span class="data-label">Año</span>
-                <span class="data-value">${ano}</span>
+                <span class="data-value">${TallerSecurity.html(ano)}</span>
               </div>
               
               <div class="data-item">
                 <span class="data-label">KM</span>
-                <span class="data-value">${km}</span>
+                <span class="data-value">${TallerSecurity.html(km)}</span>
               </div>
             </div>
             
             ${codigos && codigos !== "Sin códigos" && codigos !== "-" && codigos.trim() !== "" ? `
               <div class="data-item">
                 <span class="data-label">Códigos de error</span>
-                <div class="text-content" style="font-family: monospace; font-size: 13px;">${String(codigos).replace(/\n/g, '<br>')}</div>
+                <div class="text-content" style="font-family: monospace; font-size: 13px;">${TallerSecurity.html(codigos).replace(/\n/g, '<br>')}</div>
               </div>
             ` : ''}
             
             ${detalle && detalle !== "Sin detalle" && detalle !== "-" && detalle.trim() !== "" ? `
               <div class="data-item">
                 <span class="data-label">Detalle del diagnóstico</span>
-                <div class="text-content">${String(detalle).replace(/\n/g, '<br>')}</div>
+                <div class="text-content">${TallerSecurity.html(detalle).replace(/\n/g, '<br>')}</div>
               </div>
             ` : ''}
             
             ${valorArea && valorArea !== "Sin valor" && valorArea !== "-" && valorArea.trim() !== "" ? `
               <div class="data-item">
                 <span class="data-label">Valor/Productos</span>
-                <div class="text-content">${String(valorArea).replace(/\n/g, '<br>')}</div>
+                <div class="text-content">${TallerSecurity.html(valorArea).replace(/\n/g, '<br>')}</div>
               </div>
             ` : ''}
             
@@ -679,14 +669,14 @@
                 ${causas && causas !== "Sin causas especificadas" && causas !== "-" && causas.trim() !== "" ? `
                   <div class="data-item">
                     <span class="data-label">Posibles causas</span>
-                    <div class="text-content" style="font-size: 13px;">${String(causas).replace(/\n/g, '<br>')}</div>
+                    <div class="text-content" style="font-size: 13px;">${TallerSecurity.html(causas).replace(/\n/g, '<br>')}</div>
                   </div>
                 ` : ''}
                 
                 ${recomendaciones && recomendaciones !== "Sin recomendaciones" && recomendaciones !== "-" && recomendaciones.trim() !== "" ? `
                   <div class="data-item">
                     <span class="data-label">Recomendaciones</span>
-                    <div class="text-content" style="font-size: 13px;">${String(recomendaciones).replace(/\n/g, '<br>')}</div>
+                    <div class="text-content" style="font-size: 13px;">${TallerSecurity.html(recomendaciones).replace(/\n/g, '<br>')}</div>
                   </div>
                 ` : ''}
               </div>
@@ -695,7 +685,7 @@
             <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--card-border); width: 100%;">
               <div class="data-item">
                 <span class="data-label">Valor final del diagnóstico</span>
-                <span class="data-value" style="color: #00ff8c; font-size: 18px; font-weight: 700;">${formatearValor(valorFinal)}</span>
+                <span class="data-value" style="color: #00ff8c; font-size: 18px; font-weight: 700;">${TallerSecurity.html(formatearValor(valorFinal))}</span>
               </div>
             </div>
           </div>

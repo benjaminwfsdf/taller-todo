@@ -2,15 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Paso 6 · Verificación final</title>
 
 <style>
-:root{
-  --brand:#900000;--ink:#e9ecef;
-  --bg:#0b0b0c;--panel:#0f0f11;
-  --card:#16181b;--card-border:#272a2f;
-}
+
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 .topbar{background:#000;color:#fff;text-align:center;padding:14px;border-bottom:4px solid var(--brand);font-weight:700}
@@ -26,6 +22,9 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 .btn:hover{background:var(--brand)}
 .btn:disabled{opacity:.6}
 </style>
+<script src="js/aceite.js"></script>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
 </head>
 
 <body>
@@ -53,7 +52,7 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 
 <div id="error" class="error">❌ Debes confirmar todas las verificaciones</div>
 
-<button class="btn" onclick="guardar()">Finalizar servicio</button>
+<button class="btn" id="guardarAceite">Finalizar servicio</button>
 
 </div>
 </div>
@@ -63,60 +62,34 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 const API_URL = "https://script.google.com/macros/s/AKfycbxP5-MkY-L3B1Wm5hB9fQCmRfeJTEi84p-FlAWcVuNZSi109cH8bf349-R4wed7EX5b0w/exec";
 const id = sessionStorage.getItem("aceite_id");
 
-if(!id){
-  alert("Sesión perdida");
-  location.href="aceite_nuevo.html";
-}
-
-function toBase64(file){
-  return new Promise(resolve=>{
-    const r = new FileReader();
-    r.onload = ()=>resolve(r.result.split(",")[1]);
-    r.readAsDataURL(file);
-  });
-}
-
-function post(payload){
-  return fetch(API_URL,{
-    method:"POST",
-    body: JSON.stringify(payload)
-  });
-}
-
-async function guardar(){
-
-  if(!(motor.checked && luz.checked && fugas.checked && nivel.checked)){
-    error.style.display="block";
-    return;
+async function guardar() {
+  if (!(motor.checked && luz.checked && fugas.checked && nivel.checked)) {
+    document.getElementById("error").style.display = "block";
+    throw new Error("Completa las comprobaciones obligatorias.");
   }
-
-  const btn = document.querySelector(".btn");
-  btn.disabled = true;
-  btn.innerText = "Finalizando…";
-
-  // 1️⃣ Guardar checklist
-  await post({
+  const file = document.getElementById("fotoFinal").files[0];
+  const action = "subir_foto_paso6";
+  const checking = Aceite.hasWrite(id, action);
+  const base64 = checking ? "" : await Aceite.encode(file);
+  await Aceite.save(API_URL, {
     action: "actualizar_servicio",
     id_servicio: id,
     p6_motor_ok: "SI",
     p6_testigo_aceite_ok: "SI",
     p6_sin_fugas: "SI",
     p6_nivel_final_ok: "SI"
-  });
-
-  // 2️⃣ Guardar foto final (si existe)
-  if(fotoFinal.files.length){
-    const base64 = await toBase64(fotoFinal.files[0]);
-    await post({
-      action: "subir_foto_paso6",
-      id_servicio: id,
-      foto_final: base64
-    });
+  }, {post: true});
+  if (!file && !checking && Aceite.expectsPhoto("fotoFinal")) {
+    throw new Error("Vuelve a seleccionar la foto del borrador o quítala para continuar.");
   }
-
-  // 3️⃣ Cierre
-  location.href="aceite_cierre.html";
+  if (file || checking) {
+    await Aceite.save(API_URL, {
+      action, id_servicio: id, foto_final: base64
+    }, {post: true, photos: ["p6_foto_final_url"]});
+  }
+  Aceite.next("aceite_cierre.html");
 }
+Aceite.setup(document.getElementById("guardarAceite"), guardar);
 </script>
 
 </body>

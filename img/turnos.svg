@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="sedan" viewBox="0 0 240 96">
+    <path d="M16 67l2-13 29-9 29-21c9-7 20-10 35-10h36c16 0 34 16 48 30l22 6 8 12-1 9h-27m-30 0H74m-31 0H17" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M62 45l24-17c8-4 20-7 31-7h27c10 0 22 9 35 24M25 55h16m163 0h13" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="59" cy="70" r="14" fill="none" stroke="currentColor" stroke-width="3"/>
+    <circle cx="182" cy="70" r="14" fill="none" stroke="currentColor" stroke-width="3"/>
+  </symbol>
+  <symbol id="suv" viewBox="0 0 240 96">
+    <path d="M16 71V51l29-11 22-23c7-5 18-8 33-8h64c11 0 20 5 25 13l14 21 19 8 4 20h-26m-31 0H73m-31 0H16" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M55 41l20-20c6-4 15-6 27-6h53c13 0 22 6 30 26M22 55h16m171 1h12" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="57" cy="71" r="14" fill="none" stroke="currentColor" stroke-width="3"/>
+    <circle cx="184" cy="71" r="14" fill="none" stroke="currentColor" stroke-width="3"/>
+  </symbol>
+</svg>

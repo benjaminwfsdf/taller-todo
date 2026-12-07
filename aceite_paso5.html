@@ -2,20 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Paso 5 · Relleno de aceite</title>
 
   <style>
-    :root{
-      --brand:#900000;
-      --ink:#e9ecef;
-      --muted:#b9c0c7;
-      --bg:#0b0b0c;
-      --panel:#0f0f11;
-      --card:#16181b;
-      --card-border:#272a2f;
-      --radius:16px;
-    }
+
     *{box-sizing:border-box}
     body{
       margin:0;
@@ -51,6 +42,9 @@
     }
     .btn:hover{background:var(--brand);}
   </style>
+<script src="js/aceite.js"></script>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
 </head>
 
 <body>
@@ -79,7 +73,7 @@
         ❌ Debes completar tipo, norma y cantidad.
       </div>
 
-      <button class="btn" onclick="guardarPaso()">Guardar y continuar</button>
+      <button class="btn" id="guardarAceite">Guardar y continuar</button>
     </div>
   </div>
 </div>
@@ -88,10 +82,7 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec";
 const id = sessionStorage.getItem("aceite_id");
 
-async function apiGet(p){
-  const r = await fetch(API_URL + "?" + new URLSearchParams(p));
-  return r.json();
-}
+
 
 async function guardarPaso(){
   if(!id){
@@ -106,10 +97,10 @@ async function guardarPaso(){
 
   if(!tipo || !norma || !cantidad){
     error.style.display="block";
-    return;
+    throw new Error("Completa los campos obligatorios.");
   }
 
-  await apiGet({
+  await Aceite.save(API_URL, {
     action: "actualizar_servicio",
     id_servicio: id,
     aceite_tipo: tipo,
@@ -117,8 +108,9 @@ async function guardarPaso(){
     aceite_cantidad_litros: cantidad
   });
 
-  location.href="aceite_paso6.html";
+  Aceite.next("aceite_paso6.html");
 }
+Aceite.setup(document.getElementById("guardarAceite"), guardarPaso);
 </script>
 
 </body>

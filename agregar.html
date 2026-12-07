@@ -14,16 +14,10 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="img/scanner.png">
   <title>Agregar Vehículo</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   
   <style>
-    :root{
-      --brand:#900000; --brand-900:#700000;
-      --ink:#e9ecef; --muted:#b9c0c7;
-      --bg:#0b0b0c; --panel:#0f0f11;
-      --card:#16181b; --card-border:#272a2f;
-      --radius:16px; --shadow:0 10px 28px rgba(0,0,0,.45);
-    }
+
     html,body{height:100%}
     body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
     .topbar{background:#000;color:#fff;text-align:center;padding:14px 10px;font-weight:700;letter-spacing:.6px;border-bottom:4px solid var(--brand)}
@@ -103,6 +97,9 @@
       background: rgba(0,0,0,0.2);
     }
   </style>
+<script src="js/guardado.js" defer></script>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
 </head>
 
 <body>
@@ -113,28 +110,14 @@
       <div class="header"><h1>Agregar Vehículo</h1></div>
 
       <div class="card">
-        <table>
-          <thead>
-            <tr>
-              <th>Nombre del Dueño</th>
-              <th>Teléfono</th>
-              <th>Dirección</th>
-              <th>Marca</th>
-              <th>Modelo</th>
-              <th>Patente</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><input type="text" id="nombre"></td>
-              <td><input type="text" id="telefono" maxlength="14" value="+56 9 " oninput="formatearTelefono(this)" style="text-transform:none"></td>
-              <td><input type="text" id="direccion"></td>
-              <td><input type="text" id="marca"></td>
-              <td><input type="text" id="modelo"></td>
-              <td><input type="text" id="patente"></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="field-grid">
+          <label>Nombre del dueño <input type="text" id="nombre"></label>
+          <label>Teléfono <input type="text" id="telefono" inputmode="tel" maxlength="14" value="+56 9 " oninput="formatearTelefono(this)" style="text-transform:none"></label>
+          <label>Dirección <input type="text" id="direccion"></label>
+          <label>Marca <input type="text" id="marca"></label>
+          <label>Modelo <input type="text" id="modelo"></label>
+          <label>Patente <input type="text" id="patente"></label>
+        </div>
         
         <!-- Mensaje de autocompletado -->
         <div id="autoCompleteMsg" class="auto-complete-msg"></div>
@@ -329,6 +312,8 @@
        GUARDAR VEHÍCULO
     ============================ */
     async function guardarVehiculo() {
+      const button = document.querySelector('button[onclick^=guardarVehiculo]');
+      if (button.disabled) return;
       const nombre = document.getElementById('nombre').value.trim().toUpperCase();
       const telefono = document.getElementById('telefono').value;
       const direccion = document.getElementById('direccion').value.trim().toUpperCase();
@@ -366,26 +351,36 @@
         OT: otParaGuardar  // Agregar OT a los datos
       };
 
-      const confirmar = confirm(`¿Guardar vehículo con OT ${otParaGuardar}?\n\nPatente: ${datos.patente}\nNombre: ${datos.nombre}\nTeléfono: ${telefono}\nOT: ${otParaGuardar}`);
+      const confirmar = Guardado.isPending() || confirm(`¿Guardar vehículo con OT ${otParaGuardar}?\n\nPatente: ${datos.patente}\nNombre: ${datos.nombre}\nTeléfono: ${telefono}\nOT: ${otParaGuardar}`);
       
       if (!confirmar) return;
 
       try {
         // Enviar datos a la API
-        const response = await fetch(API_URL, {
+        if (!await Guardado.send(signal => fetch(API_URL, {
+          signal,
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(datos)
-        });
+        }), async (sent, values, signal) => {
+          const response = await fetch(API_URL, {cache: 'no-store', signal});
+          if (!response.ok) return false;
+          const rows = await response.json();
+          return Array.isArray(rows) && rows.some(row =>
+            String(row.OT ?? row.ot ?? row.OrdenTrabajo ?? '').padStart(6, '0') === String(sent.OT).padStart(6, '0') &&
+            String(row.Patente ?? row.patente ?? '').trim().toUpperCase() === sent.patente);
+        }, async () => ({OT: datos.OT, patente: datos.patente}), patente)) return;
+
+        button.disabled = true;
 
         // Invalidar caché para que se actualice en el próximo uso
         localStorage.removeItem(CACHE_KEY);
         
-        alert(`✅ Vehículo guardado con éxito.\nOT asignada: ${otParaGuardar}`);
+        alert("Vehículo verificado en el historial.");
         
         // Limpiar formulario
-        setTimeout(() => {
+        setTimeout(async () => {
           document.getElementById('nombre').value = "";
           document.getElementById('telefono').value = "+56 9 ";
           document.getElementById('direccion').value = "";
@@ -395,22 +390,16 @@
           document.getElementById('autoCompleteMsg').textContent = "";
           
           // Obtener NUEVA OT para el próximo registro
-          obtenerSiguienteOT();
+          try {
+            await obtenerSiguienteOT();
+          } finally {
+            button.disabled = false;
+          }
         }, 500);
 
       } catch (error) {
-        console.error('Error guardando vehículo:', error);
-        
-        alert(`⚠️ Error de conexión\n\nVehículo listo para guardar:\nOT: ${otParaGuardar}\nPatente: ${datos.patente}\n\nPor favor, inténtalo nuevamente.`);
-        
-        // Guardar pendiente en localStorage
-        const pendientes = JSON.parse(localStorage.getItem('pendientes_guardar_vehiculos') || '[]');
-        pendientes.push({
-          datos: datos,
-          ot: otParaGuardar,
-          timestamp: new Date().toISOString()
-        });
-        localStorage.setItem('pendientes_guardar_vehiculos', JSON.stringify(pendientes));
+        button.disabled = false;
+        Guardado.report(error);
       }
     }
 
@@ -425,15 +414,15 @@
       cargarDatos();
       
       // 3. Intentar reenviar pendientes si los hay
-      setTimeout(() => {
+      try {
         const pendientes = JSON.parse(localStorage.getItem('pendientes_guardar_vehiculos') || '[]');
-        if (pendientes.length > 0) {
-          console.log(`Hay ${pendientes.length} registros pendientes de guardar`);
-          if (confirm(`Tienes ${pendientes.length} vehículo(s) pendientes de guardar. ¿Quieres intentar enviarlos ahora?`)) {
-            // Aquí podrías implementar una función para reenviar pendientes
-          }
+        if (pendientes.length) {
+          const notice = document.createElement('p');
+          notice.className = 'app-status';
+          notice.textContent = 'Hay guardados antiguos pendientes. Revisa el historial antes de repetirlos.';
+          document.getElementById('cacheStatus').after(notice);
         }
-      }, 2000);
+      } catch { /* El aviso antiguo es opcional. */ }
     });
     
     // Script para manejar enlaces en PWA
@@ -494,6 +483,10 @@
       });
     })();
   </script>
+<script>
+document.addEventListener('DOMContentLoaded', () => Guardado.restore(
+  ['nombre', 'telefono', 'direccion', 'marca', 'modelo', 'patente'], document.querySelector('button[onclick^=guardarVehiculo]')
+));
+</script>
 </body>
 </html>
-<script async data-explicit-opt-in="true" data-cookie-opt-in="true" data-deployment-id="dpl_7tTT1aVeHkTeKR6zomh4j7C3hxFK" src="https://vercel.live/_next-live/feedback/feedback.js"></script>

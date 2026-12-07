@@ -2,9 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Informe de Diagnóstico</title>
-  <style>
+  <link rel="stylesheet" href="/css/styles.css" media="screen">
+<style>
     @media print { @page { size: A4; margin: 10mm 12mm; } }
     body { font-family: Arial, sans-serif; margin: 20px; color:#000; background:#fff; }
     .titulo{ background:#b30000; color:#fff; padding:10px; font-weight:bold; text-align:center; margin-bottom:12px; }
@@ -23,10 +24,11 @@
       .contacto-wrap img{ max-height:90px; }
     }
   </style>
+<script src="/js/ui.js" defer></script>
 </head>
-<body>
+<body class="report-download">
   <div class="topbar">
-    <button onclick="descargarPdf()">📄 Descargar PDF</button>
+    <button class="btn" onclick="descargarPdf()">📄 Descargar PDF</button>
     <span class="msg" id="status">Listo para descargar.</span>
   </div>
 

@@ -2,14 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Recordatorios · Cambio de Aceite</title>
 
 <style>
-:root{
-  --brand:#900000;--ink:#e9ecef;--muted:#b9c0c7;
-  --bg:#0b0b0c;--panel:#0f0f11;--card:#16181b;--card-border:#272a2f;
-}
+
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 .topbar{background:#000;color:#fff;text-align:center;padding:14px;border-bottom:4px solid var(--brand);font-weight:700}
@@ -51,6 +48,9 @@ input{
 .link{color:#9fd0ff;cursor:pointer;font-weight:700;text-decoration:underline}
 .muted{color:var(--muted)}
 </style>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 
 <body>
@@ -95,6 +95,7 @@ function calcularProximoKm(kmActual, proximo){
 
 async function apiGet(p){
   const r=await fetch(API_URL+"?"+new URLSearchParams(p));
+  if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
 }
 
@@ -106,9 +107,18 @@ async function buscar(){
 
   if(!patente){alert("Ingresa una patente");return;}
 
-  const r=await apiGet({action:"recordatorios_por_patente",patente});
-  const box=document.getElementById("resultados");
-  box.style.display="block";
+  const box = document.getElementById("resultados");
+  box.style.display = "block";
+  box.setAttribute("aria-live", "polite");
+  box.textContent = "Consultando…";
+  let r;
+  try {
+    r = await apiGet({action:"recordatorios_por_patente",patente});
+    if (!Array.isArray(r)) throw new Error("Respuesta inesperada.");
+  } catch {
+    box.textContent = "No se pudo consultar el historial. Vuelve a intentarlo.";
+    return;
+  }
 
   if(!r||!r.length){
     box.innerHTML="<div class='muted'>Sin registros</div>";
@@ -121,28 +131,27 @@ async function buscar(){
       <div class="resultado ${i===0?"destacado":""}">
         <div class="info">
           <div class="fecha">${fechaValida(s.fecha_servicio)}</div>
-          <div class="km">${s.km_actual} km</div>
+          <div class="km">${TallerSecurity.html(s.km_actual)} km</div>
           <div class="next">🔔 Próximo servicio: ${proxKm} km</div>
-          <div class="km">📞 ${s.telefono||"—"}</div>
+          <div class="km">📞 ${TallerSecurity.html(s.telefono||"—")}</div>
           ${i===0?'<div class="badge">Último servicio</div>':""}
         </div>
         <div>
-          <div class="link" onclick="ver('${s.id_servicio}')">Ver registro</div><br>
-          ${s.telefono?`<div class="link" onclick="whatsapp('${s.telefono}','${s.patente}')">WhatsApp</div>`:""}
+          <a class="link" href="aceite_publico.html?id=${encodeURIComponent(s.id_servicio)}" target="_blank" rel="noopener">Ver registro</a><br>
+          ${s.telefono?`<button type="button" class="link btn btn-sec" data-tel="${TallerSecurity.html(s.telefono)}" data-patente="${TallerSecurity.html(s.patente)}">WhatsApp</button>`:""}
         </div>
       </div>
     `;
   }).join("");
+  box.querySelectorAll('[data-tel]').forEach(button => button.addEventListener('click', () =>
+    whatsapp(button.dataset.tel, button.dataset.patente)));
 }
 
 function whatsapp(tel,pat){
   const msg=`Hola 👋 Desde *El Señor de los Scanner*.\nTu ${pat} ya corresponde a cambio de aceite.`;
-  window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`,"_blank");
+  window.open(`https://wa.me/${tel.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`,"_blank");
 }
 
-function ver(id){
-  window.open(`aceite_publico.html?id=${encodeURIComponent(id)}`,"_blank");
-}
 
 function volver(){
   location.href="checklist.html";
@@ -151,4 +160,3 @@ function volver(){
 
 </body>
 </html>
-

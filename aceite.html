@@ -2,16 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aceite - Panel Principal</title>
 <link rel="icon" href="icons/icon-192.png">
 <style>
 :root{
-  --brand:#900000;
+
   --brand-dark:#700000;
-  --ink:#e9ecef;
-  --bg:#0b0b0c;
-  --panel:#0f0f11;
+
+
+
 }
 body{
   margin:0;
@@ -57,6 +57,8 @@ h2{margin:0 0 14px;font-size:clamp(20px,5vw,26px)}
 }
 .btn:hover{background:var(--brand);}
 </style>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/ui.js" defer></script>
 </head>
 <body>
 <div class="topbar">🛢️ SISTEMA DE ACEITES</div>
@@ -72,8 +74,18 @@ h2{margin:0 0 14px;font-size:clamp(20px,5vw,26px)}
     <a href="ventas.html" class="btn">💰 Registrar Venta</a>
     <a href="reportes.html" class="btn">📊 Reportes</a>
     <a href="calculadora.html" class="btn">🧮 Calculadora</a>
-    <a href="index.html" class="btn">⬅ Volver al inicio</a>
+    <a href="index.html" class="btn btn-back">⬅ Volver al inicio</a>
   </div>
 </div>
+<script>
+  const resume = sessionStorage.getItem('taller:aceite:resume');
+  if (sessionStorage.getItem('aceite_id') && /^aceite_(paso[1-6]|cierre)\.html$/.test(resume || '')) {
+    const link = document.createElement('a');
+    link.href = resume;
+    link.className = 'btn';
+    link.textContent = 'Reanudar servicio abierto';
+    (document.querySelector('main, .wrap, .container') || document.body).append(link);
+  }
+</script>
 </body>
 </html>
