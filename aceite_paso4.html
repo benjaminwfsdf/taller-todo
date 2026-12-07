@@ -88,6 +88,9 @@ async function guardar() {
     p4_sello_viejo_retirado: "SI",
     p4_filtro_nuevo_instalado: "SI"
   }, {post: true});
+  if (!file && !checking && Aceite.expectsPhoto("fotoFiltro")) {
+    throw new Error("Vuelve a seleccionar la foto del borrador o quítala para continuar.");
+  }
   if (file || checking) {
     await Aceite.save(API_URL, {
       action, id_servicio: id, foto_filtro_instalado: base64

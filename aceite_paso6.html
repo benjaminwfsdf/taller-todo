@@ -79,6 +79,9 @@ async function guardar() {
     p6_sin_fugas: "SI",
     p6_nivel_final_ok: "SI"
   }, {post: true});
+  if (!file && !checking && Aceite.expectsPhoto("fotoFinal")) {
+    throw new Error("Vuelve a seleccionar la foto del borrador o quítala para continuar.");
+  }
   if (file || checking) {
     await Aceite.save(API_URL, {
       action, id_servicio: id, foto_final: base64
