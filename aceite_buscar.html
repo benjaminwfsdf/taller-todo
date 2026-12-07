@@ -51,6 +51,7 @@ input{
 </style>
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 
 <body>
@@ -110,6 +111,7 @@ function calcularProximoKm(kmActual, proximoGuardado){
 
 async function apiGet(p){
   const r = await fetch(API_URL + "?" + new URLSearchParams(p));
+  if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
 }
 
@@ -145,7 +147,7 @@ async function buscar(){
       <div class="resultado ${i===0?"destacado":""}">
         <div class="info">
           <div class="fecha">${fechaValida(s.fecha)}</div>
-          <div class="km">${s.km || "—"} km</div>
+          <div class="km">${TallerSecurity.html(s.km || "—")} km</div>
 
           ${i===0 ? `
             <div class="badge">Último servicio</div>
@@ -153,9 +155,7 @@ async function buscar(){
           ` : ""}
         </div>
 
-        <div class="link" onclick="ver('${s.id_servicio}')">
-          Ver registro
-        </div>
+        <a class="link" href="aceite_publico.html?id=${encodeURIComponent(s.id_servicio)}" target="_blank" rel="noopener">Ver registro</a>
       </div>
     `;
   }).join("");

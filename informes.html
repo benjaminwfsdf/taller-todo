@@ -703,7 +703,6 @@
   <!-- ====== AUTH ====== -->
   <script>
     (function(){
-      // SHA-256("informes@")
       const PASS_HASH = "76c4d54885353802045d21b7b97d9b892f5b7c72fd0eff29f366d9d44dd0b0cd";
       const HOURS_VALID = 12;
       const storeKey = "auth_until_ts";
@@ -738,13 +737,7 @@
           setAuthed(HOURS_VALID);
           $ov.style.display = "none";
           $ov.setAttribute("aria-hidden","true");
-          try{
-            if ('PasswordCredential' in window && 'credentials' in navigator){
-              const username = ($user.value || 'usuario').trim();
-              const cred = new window.PasswordCredential({ id: username, name: username, password: pin });
-              await navigator.credentials.store(cred);
-            }
-          }catch(e){}
+          $pin.value = "";
         } else {
           $err.textContent = "Clave incorrecta.";
           const card = document.getElementById('auth-card');

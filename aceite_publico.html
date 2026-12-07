@@ -53,6 +53,7 @@ body{margin:0;font-family:system-ui;background:var(--bg);color:var(--ink)}
 </style>
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 
 <body>
@@ -106,6 +107,7 @@ function calcularProximoServicio(kmActual, proximo){
 
 async function apiGet(p){
   const r = await fetch(API_URL + "?" + new URLSearchParams(p));
+  if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
 }
 
@@ -125,11 +127,11 @@ async function cargar(){
   }
 
   contenido.innerHTML = `
-    <div class="row"><span class="label">Patente</span><span class="value">${r.patente}</span></div>
+    <div class="row"><span class="label">Patente</span><span class="value">${TallerSecurity.html(r.patente)}</span></div>
     <div class="row"><span class="label">Fecha del servicio</span><span class="value">${formatearFecha(r.fecha_cierre)}</span></div>
-    <div class="row"><span class="label">Kilometraje</span><span class="value">${r.km_inicial || "—"} km</span></div>
-    <div class="row"><span class="label">Aceite</span><span class="value">${(r.aceite_tipo||"")} ${(r.aceite_norma||"")}</span></div>
-    <div class="row"><span class="label">Cantidad</span><span class="value">${r.aceite_cantidad_litros || "—"} L</span></div>
+    <div class="row"><span class="label">Kilometraje</span><span class="value">${TallerSecurity.html(r.km_inicial || "—")} km</span></div>
+    <div class="row"><span class="label">Aceite</span><span class="value">${TallerSecurity.html((r.aceite_tipo||""))} ${TallerSecurity.html((r.aceite_norma||""))}</span></div>
+    <div class="row"><span class="label">Cantidad</span><span class="value">${TallerSecurity.html(r.aceite_cantidad_litros || "—")} L</span></div>
 
     <div class="destacado">
       <div class="row">
@@ -150,22 +152,24 @@ async function cargar(){
 
     <div class="note">
       <strong>Observaciones finales:</strong><br>
-      ${r.observaciones_finales || "SIN OBSERVACIONES"}
+      ${TallerSecurity.html(r.observaciones_finales || "SIN OBSERVACIONES")}
     </div>
   `;
 }
 
 function linkFoto(texto, url){
-  if(!url) return "";
+
+  const safeUrl = TallerSecurity.photo(url);
+  if (!safeUrl) return "";
   return `
     <div class="foto-link">
       <span>${texto}</span>
-      <a href="${url}" target="_blank">📷 Ver foto</a>
+      <a href="${safeUrl}" target="_blank" rel="noopener">📷 Ver foto</a>
     </div>
   `;
 }
 
-cargar();
+cargar().catch(() => { contenido.textContent = "No se pudo consultar el registro."; });
 </script>
 
 </body>

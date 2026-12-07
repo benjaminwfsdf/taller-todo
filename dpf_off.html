@@ -113,6 +113,7 @@
   </style>
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 <body class="locked">
   <!-- Modal de acceso -->
@@ -220,7 +221,7 @@
 
 <script>
   // ===== Config =====
-  const CLAVE = "informes@";  // 🔑 CONTRASEÑA ACTUALIZADA
+  const CLAVE_HASH = "76c4d54885353802045d21b7b97d9b892f5b7c72fd0eff29f366d9d44dd0b0cd";
   const STORAGE_KEY = "acceso_computadores";
   const HORAS = 12;
 
@@ -251,14 +252,18 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if(!raw) return null;
       const data = JSON.parse(raw);
-      if(data.clave === CLAVE && Date.now() < data.expira) return data;
+      if (Object.hasOwn(data, 'clave')) {
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
+      if (Date.now() < data.expira) return data;
       return null;
     }catch{ return null; }
   }
 
   function guardarAcceso(){
     const expira = Date.now() + HORAS*60*60*1000;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({clave: CLAVE, expira}));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({expira}));
     return expira;
   }
 
@@ -298,7 +303,7 @@
   els.form.addEventListener('submit', async (e)=>{
     e.preventDefault();
     const val = els.pass.value.trim();
-    if(val !== CLAVE){
+    if(!window.crypto?.subtle || await TallerSecurity.digest(val) !== CLAVE_HASH){
       els.msg.className = 'msg err';
       els.msg.textContent = '❌ Contraseña incorrecta';
       els.lockCard.classList.remove('shake'); void els.lockCard.offsetWidth;
@@ -312,15 +317,6 @@
     if(els.remember.checked){
       expiraTs = guardarAcceso();
     }
-
-    // Guardar en gestor de contraseñas del navegador
-    try{
-      if ('PasswordCredential' in window && 'credentials' in navigator){
-        const username = (els.user.value || 'usuario').trim();
-        const cred = new window.PasswordCredential({ id: username, name: username, password: val });
-        await navigator.credentials.store(cred);
-      }
-    }catch(e){ /* silencioso */ }
 
     els.msg.className = 'msg ok';
     els.msg.textContent = '✅ Acceso concedido';

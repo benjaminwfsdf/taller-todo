@@ -69,6 +69,7 @@
   </style>
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 <body>
   <!-- Topbar -->
@@ -271,7 +272,7 @@
   <!-- Login simple con gestor de contraseñas (Face ID / Huella via autocompletar) -->
   <script>
   (function () {
-    const CLAVE = "informes@";              // tu clave actual
+    const CLAVE_HASH = "76c4d54885353802045d21b7b97d9b892f5b7c72fd0eff29f366d9d44dd0b0cd";
     const SESSION_HOURS = 12;               // recuerda acceso por 12h
     const STORAGE_KEY = 'ga_auth_until';
 
@@ -303,29 +304,14 @@
     // Envío del formulario (login)
     form?.addEventListener('submit', async (e)=>{
       e.preventDefault();
-      const username = (userInput.value || '').trim() || 'usuario';
       const password = passInput.value || '';
 
       // Validación local (igual que antes, pero sin prompt)
-      if (password === CLAVE) {
+      if (window.crypto?.subtle && await TallerSecurity.digest(password) === CLAVE_HASH) {
+        passInput.value = "";
         rememberSession();
         closeGate();
         msg.textContent = 'Acceso concedido.';
-
-        // OPCIONAL: intentar guardar con Credential Management API (Chrome/Android)
-        try {
-          if ('PasswordCredential' in window && 'credentials' in navigator) {
-            const cred = new window.PasswordCredential({
-              id: username,
-              name: username,
-              password
-            });
-            await navigator.credentials.store(cred);
-          }
-          // En iOS/Safari, iCloud Keychain muestra su propio diálogo al detectar el form.
-        } catch (err) {
-          console.debug('No se pudo guardar en Credential Management API:', err);
-        }
 
       } else {
         wrong();
