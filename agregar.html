@@ -363,7 +363,7 @@
         OT: otParaGuardar  // Agregar OT a los datos
       };
 
-      const confirmar = confirm(`¿Guardar vehículo con OT ${otParaGuardar}?\n\nPatente: ${datos.patente}\nNombre: ${datos.nombre}\nTeléfono: ${telefono}\nOT: ${otParaGuardar}`);
+      const confirmar = Guardado.isPending() || confirm(`¿Guardar vehículo con OT ${otParaGuardar}?\n\nPatente: ${datos.patente}\nNombre: ${datos.nombre}\nTeléfono: ${telefono}\nOT: ${otParaGuardar}`);
       
       if (!confirmar) return;
 
@@ -374,19 +374,19 @@
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(datos)
-        }), async () => {
+        }), async sent => {
           const response = await fetch(API_URL, {cache: 'no-store'});
           if (!response.ok) return false;
           const rows = await response.json();
           return Array.isArray(rows) && rows.some(row =>
-            String(row.OT ?? row.ot ?? row.OrdenTrabajo ?? '').padStart(6, '0') === String(datos.OT).padStart(6, '0') &&
-            String(row.Patente ?? row.patente ?? '').trim().toUpperCase() === datos.patente);
-        })) return;
+            String(row.OT ?? row.ot ?? row.OrdenTrabajo ?? '').padStart(6, '0') === String(sent.OT).padStart(6, '0') &&
+            String(row.Patente ?? row.patente ?? '').trim().toUpperCase() === sent.patente);
+        }, async () => ({OT: datos.OT, patente: datos.patente}))) return;
 
         // Invalidar caché para que se actualice en el próximo uso
         localStorage.removeItem(CACHE_KEY);
         
-        alert(`✅ Vehículo guardado con éxito.\nOT asignada: ${otParaGuardar}`);
+        alert("Vehículo verificado en el historial.");
         
         // Limpiar formulario
         setTimeout(() => {
@@ -489,7 +489,7 @@
   </script>
 <script>
 document.addEventListener('DOMContentLoaded', () => Guardado.restore(
-  ['nombre', 'telefono', 'direccion', 'marca', 'modelo', 'patente', 'ot_asignada'], document.querySelector('button[onclick^=guardarVehiculo]')
+  ['nombre', 'telefono', 'direccion', 'marca', 'modelo', 'patente'], document.querySelector('button[onclick^=guardarVehiculo]')
 ));
 </script>
 </body>

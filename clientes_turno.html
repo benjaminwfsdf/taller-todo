@@ -107,6 +107,7 @@
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
 <script src="/js/pwa.js" defer></script>
+<script src="/js/guardado.js" defer></script>
 </head>
 <body>
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
@@ -122,7 +123,7 @@
         <input id="patente" placeholder="ABCD12">
         <label for="modelo">Modelo</label>
         <input id="modelo" placeholder="TOYOTA YARIS">
-        <button class="btn" onclick="agregarCliente()">➕ Añadir Cliente</button>
+        <button class="btn" id="registrarTurno" onclick="agregarCliente()">➕ Añadir Cliente</button>
         <div id="confirmacion" style="text-align:center;font-weight:800;color:#3ddc97;margin-top:10px"></div>
       </div>
 
@@ -145,7 +146,7 @@
         <div style="text-align:center">🔧 En Atención</div>
         <div class="patente-actual" id="patenteActual">---</div>
         <div class="modelo-actual" id="modeloActual">---</div>
-        <button class="btn" onclick="marcarComoListo()">✅ Marcar como Listo</button>
+        <button class="btn" id="cerrarTurno" onclick="marcarComoListo()">✅ Marcar como Listo</button>
       </div>
 
       <div class="subtitulo" id="contadorTotal">🚘 Autos en espera: 0</div>
@@ -390,41 +391,93 @@
     }
 
     // ========== FUNCIONES ORIGINALES DEL TALLER ==========
-    function agregarCliente() {
+    async function leerTurnos() {
+      const response = await fetch(`${API_URL}?funcion=obtenerClientes`, {cache: 'no-store'});
+      if (!response.ok) throw new Error("No se pudo consultar la cola.");
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("La cola devolvió una respuesta inesperada.");
+      return rows;
+    }
+
+    function identidadTurno(row) {
+      return JSON.stringify([row.Patente, row.Modelo]);
+    }
+
+    async function verificarTurno(before) {
+      if (!before) return false;
+      const rows = await leerTurnos();
+      if (before.kind === 'add') {
+        const count = rows.filter(row => identidadTurno(row) === before.vehicle).length;
+        return count > before.count;
+      }
+      return JSON.stringify(rows.map(identidadTurno)) === JSON.stringify(before.expected);
+    }
+
+    async function agregarCliente() {
       const patente = document.getElementById("patente").value.trim().toUpperCase();
       const modelo = document.getElementById("modelo").value.trim().toUpperCase();
-      if (!patente || !modelo) { 
-        alert("Por favor completa ambos campos."); 
-        return; 
+      const notice = document.getElementById("confirmacion");
+      if (!Guardado.isPending() && (!patente || !modelo)) {
+        notice.textContent = "Completa patente y modelo.";
+        return;
       }
 
-      fetch(`${API_URL}?funcion=agregarCliente&patente=${encodeURIComponent(patente)}&modelo=${encodeURIComponent(modelo)}`)
-        .then(() => {
-          document.getElementById("confirmacion").textContent = "✅ Cliente registrado correctamente.";
-          setTimeout(() => document.getElementById("confirmacion").textContent = "", 3000);
-          document.getElementById("patente").value = "";
-          document.getElementById("modelo").value = "";
-          setTimeout(cargarTurnos, 800);
-        })
-        .catch(error => {
-          console.error('Error agregando cliente:', error);
-          alert('Error al registrar cliente');
-        });
+      try {
+        const vehicle = identidadTurno({Patente: patente, Modelo: modelo});
+        const pending = Guardado.isPending();
+        const ok = await Guardado.send(
+          () => fetch(`${API_URL}?funcion=agregarCliente&patente=${encodeURIComponent(patente)}&modelo=${encodeURIComponent(modelo)}`),
+          verificarTurno,
+          async () => ({
+            kind: 'add', vehicle,
+            count: (await leerTurnos()).filter(row => identidadTurno(row) === vehicle).length
+          })
+        );
+        if (!ok) return;
+        notice.textContent = pending ? "Operación pendiente verificada." : "Cliente verificado en la cola.";
+        document.getElementById("patente").value = "";
+        document.getElementById("modelo").value = "";
+        cargarTurnos();
+      } catch (error) {
+        Guardado.report(error);
+      }
     }
 
-    function marcarComoListo() {
-      fetch(`${API_URL}?funcion=eliminarPrimero`)
-        .then(() => setTimeout(cargarTurnos, 800))
-        .catch(error => {
-          console.error('Error marcando como listo:', error);
-          alert('Error al marcar como listo');
-        });
+    async function marcarComoListo() {
+      if (Guardado.isPending()) {
+        await agregarCliente();
+        return;
+      }
+      if (!confirm("¿Marcar como listo el vehículo que encabeza la cola?")) return;
+      const button = document.getElementById("cerrarTurno");
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        const before = await leerTurnos();
+        if (!before.length) throw new Error("La cola está vacía.");
+        const ok = await Guardado.send(
+          () => fetch(`${API_URL}?funcion=eliminarPrimero`),
+          verificarTurno,
+          async () => ({kind: 'remove', expected: before.slice(1).map(identidadTurno)})
+        );
+        if (ok) {
+          document.getElementById("confirmacion").textContent = "Avance de la cola verificado.";
+          cargarTurnos();
+        }
+      } catch (error) {
+        Guardado.report(error);
+      } finally {
+        button.disabled = false;
+      }
     }
+
+    document.addEventListener('DOMContentLoaded', () =>
+      Guardado.restore(['patente', 'modelo'], document.getElementById('registrarTurno'))
+    );
 
     // ========== FUNCIÓN CARGARTURNOS MODIFICADA (SISTEMA INTELIGENTE) ==========
     function cargarTurnos() {
-      fetch(`${API_URL}?funcion=obtenerClientes`)
-        .then(res => res.json())
+      leerTurnos()
         .then(data => {
           if (!data || !data.length) {
             updateUI(0, [], 0, 0);

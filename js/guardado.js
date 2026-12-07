@@ -10,6 +10,7 @@ window.Guardado = (() => {
     if (active) return false;
     active = true;
     if (submit) submit.disabled = true;
+    updateFields();
     try {
       let receipt = sessionStorage.getItem(pending);
       if (!receipt) {
@@ -54,12 +55,13 @@ window.Guardado = (() => {
       field.addEventListener('input', capture);
       field.addEventListener('change', capture);
     }
+    const rules = fields.map(field => {
+      const property = field instanceof HTMLSelectElement ? 'disabled' : 'readOnly';
+      return {field, property, initial: field[property]};
+    });
     updateFields = () => {
-      const locked = Boolean(sessionStorage.getItem(pending));
-      for (const field of fields) {
-        if (field instanceof HTMLSelectElement) field.disabled = locked;
-        else if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.readOnly = locked;
-      }
+      const locked = active || Boolean(sessionStorage.getItem(pending));
+      for (const {field, property, initial} of rules) field[property] = locked || initial;
     };
     updateFields();
     button.addEventListener('click', capture, {capture: true});
@@ -87,5 +89,5 @@ window.Guardado = (() => {
     document.dispatchEvent(new CustomEvent('taller:pending', {detail: error.message}));
   }
 
-  return {send, restore, report};
+  return {send, restore, report, isPending: () => Boolean(sessionStorage.getItem(pending))};
 })();
