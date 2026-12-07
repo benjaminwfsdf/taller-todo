@@ -379,7 +379,7 @@
           if (!response.ok) return false;
           const rows = await response.json();
           return Array.isArray(rows) && rows.some(row =>
-            String(row.OT ?? row.ot ?? '').padStart(6, '0') === String(datos.OT).padStart(6, '0') &&
+            String(row.OT ?? row.ot ?? row.OrdenTrabajo ?? '').padStart(6, '0') === String(datos.OT).padStart(6, '0') &&
             String(row.Patente ?? row.patente ?? '').trim().toUpperCase() === datos.patente);
         })) return;
 
@@ -418,15 +418,15 @@
       cargarDatos();
       
       // 3. Intentar reenviar pendientes si los hay
-      setTimeout(() => {
+      try {
         const pendientes = JSON.parse(localStorage.getItem('pendientes_guardar_vehiculos') || '[]');
-        if (pendientes.length > 0) {
-          console.log(`Hay ${pendientes.length} registros pendientes de guardar`);
-          if (confirm(`Tienes ${pendientes.length} vehículo(s) pendientes de guardar. ¿Quieres intentar enviarlos ahora?`)) {
-            // Aquí podrías implementar una función para reenviar pendientes
-          }
+        if (pendientes.length) {
+          const notice = document.createElement('p');
+          notice.className = 'app-status';
+          notice.textContent = 'Hay guardados antiguos pendientes. Revisa el historial antes de repetirlos.';
+          document.getElementById('cacheStatus').after(notice);
         }
-      }, 2000);
+      } catch { /* El aviso antiguo es opcional. */ }
     });
     
     // Script para manejar enlaces en PWA

@@ -1,5 +1,6 @@
 /* Las escrituras ambiguas se verifican con la consulta de detalle existente. */
 window.Aceite = (() => {
+  const DETAIL_URL = "https://script.google.com/macros/s/AKfycbwixg2mzNGSSwebf3I-YknTYVBj3iBaQx0O6F7vU2jtjKI2oDsWSa7rCOMzt3V0y-oYaA/exec";
   const page = location.pathname.split('/').pop();
   const step = Number(page.match(/^aceite_paso([1-6])/i)?.[1] || 0);
   const session = sessionStorage;
@@ -16,8 +17,8 @@ window.Aceite = (() => {
     return response.json();
   }
 
-  function detail(url, id) {
-    return read(url, {action: 'obtener_servicio', id_servicio: id});
+  function detail(id) {
+    return read(DETAIL_URL, {action: 'obtener_servicio', id_servicio: id});
   }
 
   async function run(button, work) {
@@ -43,9 +44,10 @@ window.Aceite = (() => {
     if (pending === 'confirmed') return;
     const record = pending ? JSON.parse(pending) : {before: {}, fields: null};
     if (!pending && options.photos) {
-      const previous = await detail(url, id);
-      if (!previous || previous.ok === false) throw new Error('No se pudo consultar la evidencia anterior.');
-      record.before = Object.fromEntries(options.photos.map(field => [field, previous[field] || '']));
+      const previous = await detail(id).catch(() => null);
+      record.before = previous && !previous.error && previous.ok !== false
+        ? Object.fromEntries(options.photos.map(field => [field, previous[field] || '']))
+        : null;
     }
     if (!pending) {
       if (!navigator.onLine) throw new Error('Sin conexión. Conserva el formulario y vuelve cuando se restablezca.');
@@ -66,10 +68,10 @@ window.Aceite = (() => {
       }
     }
 
-    const current = await detail(url, id).catch(() => null);
+    const current = await detail(id).catch(() => null);
     const fields = record.fields;
     const verified = current && current.ok !== false && (options.photos
-      ? options.photos.every(field => current[field] && current[field] !== record.before[field])
+      ? record.before && options.photos.every(field => current[field] && current[field] !== record.before[field])
       : fields.length && fields.every(([field, value]) => {
         const actual = current[field] ?? '';
         const normalized = field === 'fecha_cierre' ? String(actual).slice(0, 10) : String(actual);

@@ -98,9 +98,18 @@
           method: "POST",
           mode: "no-cors",
           body: JSON.stringify({ patente, estado, detalle_estado: "" })
-        }))) return;
+        }), async () => {
+          const response = await fetch(`${WEBAPP_URL}?action=buscarPorPatente&patente=${encodeURIComponent(patente)}&t=${Date.now()}`);
+          if (!response.ok) return false;
+          const result = await response.json();
+          const rows = result.registros;
+          if (!result.success || !Array.isArray(rows)) return false;
+          const latest = rows.filter(row => row.Fuente === "Hoja1")
+            .sort((a, b) => new Date(b.Fecha || 0) - new Date(a.Fecha || 0))[0];
+          return String(latest?.Estado || "").trim().toUpperCase() === estado;
+        })) return;
         mensajeEl.style.color = "#3ddc97";
-        mensajeEl.textContent = "✅ Estado enviado. (El backend actualiza y envía WhatsApp).";
+        mensajeEl.textContent = "Estado verificado en el historial. El aviso de WhatsApp queda pendiente de verificación.";
         document.getElementById("patente").value = "";
         document.getElementById("estado").value = "REPARACIÓN";
       } catch (e) {
