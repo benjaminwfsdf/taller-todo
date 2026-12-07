@@ -96,6 +96,7 @@
       margin-top:6px;
     }
   </style>
+<script src="js/aceite.js"></script>
 </head>
 
 <body>
@@ -123,7 +124,7 @@
       <input id="telefono" value="569">
       <div class="muted">Solo escribe los 8 dígitos restantes</div>
 
-      <button class="btn" onclick="iniciarServicio()">Iniciar servicio</button>
+      <button class="btn" id="guardarAceite">Iniciar servicio</button>
     </div>
 
   </div>
@@ -193,37 +194,33 @@ function generarID(patente){
   return `ACEITE-${fecha}-${patente}`;
 }
 
-async function apiGet(params){
-  const url = API_URL + "?" + new URLSearchParams(params);
-  const res = await fetch(url);
-  if(!res.ok) throw new Error("HTTP " + res.status);
-  return res.json();
-}
+
 
 /* ===============================
    FLUJO PRINCIPAL
 ================================ */
 async function iniciarServicio(){
-  try{
+    const existing = sessionStorage.getItem("taller:aceite:resume");
+    if (existing) throw new Error("Reanuda el servicio abierto desde Cambio de aceite antes de iniciar otro.");
     const patente = document.getElementById("patente").value.trim().toUpperCase();
     const tecnico = document.getElementById("tecnico").value.trim().toUpperCase();
     const km = document.getElementById("km").value.replace(/\./g,"").trim(); // sin puntos
     const telefono = tel.value.trim();
 
     if(!patente || !tecnico || !km){
-      alert("Debes ingresar patente, trabajador y kilometraje");
-      return;
+      throw new Error("Debes ingresar patente, trabajador y kilometraje");
     }
 
     // 569 + 8 dígitos = 11
     if(telefono.length !== 11){
-      alert("El teléfono debe quedar como 569 + 8 dígitos (11 números en total).");
-      return;
+      throw new Error("El teléfono debe quedar como 569 + 8 dígitos (11 números en total).");
     }
 
-    const id = generarID(patente);
+    const draftId = sessionStorage.getItem("taller:aceite:new-id");
+    const id = draftId || generarID(patente);
+    sessionStorage.setItem("taller:aceite:new-id", id);
 
-    const r = await apiGet({
+    await Aceite.save(API_URL, {
       action: "nuevo_servicio",
       id_servicio: id,
       patente: patente,
@@ -232,19 +229,13 @@ async function iniciarServicio(){
       telefono: telefono
     });
 
-    if(!r || r.ok !== true){
-      alert("Error al crear el servicio");
-      return;
-    }
 
     sessionStorage.setItem("aceite_id", id);
-    location.href = "aceite_paso1.html";
+    sessionStorage.removeItem("taller:aceite:new-id");
+    Aceite.next("aceite_paso1.html");
 
-  }catch(err){
-    console.error(err);
-    alert("Error de conexión con la API");
-  }
 }
+Aceite.setup(document.getElementById("guardarAceite"), iniciarServicio);
 </script>
 
 </body>

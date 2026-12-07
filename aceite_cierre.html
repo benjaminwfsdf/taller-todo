@@ -36,6 +36,7 @@
     .muted{color:var(--muted);font-size:13px}
     .link{word-break:break-all;font-size:13px;color:#9fd0ff}
   </style>
+<script src="js/aceite.js"></script>
 </head>
 
 <body>
@@ -56,7 +57,7 @@
   <label>Próximo cambio (KM)</label>
   <input id="kmprox" type="number" placeholder="EJ: 10000">
 
-  <button class="btn" onclick="cerrarServicio()">
+  <button class="btn" id="guardarAceite">
     Cerrar servicio y generar QR
   </button>
 </div>
@@ -81,13 +82,9 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec";
 const id = sessionStorage.getItem("aceite_id");
 
-async function apiGet(params){
-  const res = await fetch(API_URL + "?" + new URLSearchParams(params));
-  return res.json();
-}
+
 
 async function cerrarServicio(){
-  try{
     if(!id){
       alert("Sesión perdida");
       location.href="aceite_nuevo.html";
@@ -98,15 +95,14 @@ async function cerrarServicio(){
     const kmProx = document.getElementById("kmprox").value.trim();
 
     if(!kmProx){
-      alert("Debes indicar el próximo kilometraje");
-      return;
+      throw new Error("Debes indicar el próximo kilometraje.");
     }
 
     // 📅 FECHA REAL DEL CIERRE
     const hoy = new Date().toISOString().slice(0,10);
 
     // ✅ GUARDAR EN GOOGLE SHEETS (COLUMNAS EXACTAS)
-    await apiGet({
+    await Aceite.save(API_URL, {
       action: "actualizar_servicio",
       id_servicio: id,
 
@@ -120,6 +116,10 @@ async function cerrarServicio(){
     const urlPublica =
       `${location.origin}/aceite_publico.html?id=${encodeURIComponent(id)}`;
 
+    sessionStorage.removeItem("taller:aceite:resume");
+    document.getElementById("link").textContent = urlPublica;
+    document.getElementById("qrbox").style.display = "block";
+    if (typeof QRious !== "function") return;
     new QRious({
       element: document.getElementById("qr"),
       value: urlPublica,
@@ -129,10 +129,6 @@ async function cerrarServicio(){
     document.getElementById("link").innerText = urlPublica;
     document.getElementById("qrbox").style.display = "block";
 
-  }catch(err){
-    console.error(err);
-    alert("Error de conexión con la API");
-  }
 }
 
 function copiar(){
@@ -141,6 +137,7 @@ function copiar(){
   );
   alert("Link copiado");
 }
+Aceite.setup(document.getElementById("guardarAceite"), cerrarServicio);
 </script>
 
 </body>

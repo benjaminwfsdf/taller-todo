@@ -51,6 +51,7 @@
     .status{text-align:center;margin-top:12px;font-weight:800}
     .footer{text-align:center;color:#8c96a3;font-size:12px;margin:12px 0 0}
   </style>
+<script src="js/guardado.js" defer></script>
 </head>
 <body>
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
@@ -97,18 +98,19 @@
       mensajeEl.textContent = "⏳ Enviando...";
 
       try {
-        await fetch(WEBAPP_URL, {
+        if (!await Guardado.send(() => fetch(WEBAPP_URL, {
           method: "POST",
           mode: "no-cors",
           body: JSON.stringify({ patente, estado, detalle_estado: "" })
-        });
+        }))) return;
         mensajeEl.style.color = "#3ddc97";
         mensajeEl.textContent = "✅ Estado enviado. (El backend actualiza y envía WhatsApp).";
         document.getElementById("patente").value = "";
         document.getElementById("estado").value = "REPARACIÓN";
       } catch (e) {
         mensajeEl.style.color = "#ff6b6b";
-        mensajeEl.textContent = "❌ Error de red: " + e.message;
+        mensajeEl.textContent = e.message;
+        Guardado.report(e);
       }
     }
   </script>
@@ -184,5 +186,10 @@
 })();
 </script>
 
+<script>
+document.addEventListener('DOMContentLoaded', () => Guardado.restore(
+  ['patente', 'estado'], document.querySelector('#btnGuardar')
+));
+</script>
 </body>
 </html>

@@ -103,6 +103,7 @@
       background: rgba(0,0,0,0.2);
     }
   </style>
+<script src="js/guardado.js" defer></script>
 </head>
 
 <body>
@@ -372,12 +373,19 @@
 
       try {
         // Enviar datos a la API
-        const response = await fetch(API_URL, {
+        if (!await Guardado.send(() => fetch(API_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(datos)
-        });
+        }), async () => {
+          const response = await fetch(API_URL, {cache: 'no-store'});
+          if (!response.ok) return false;
+          const rows = await response.json();
+          return Array.isArray(rows) && rows.some(row =>
+            String(row.OT ?? row.ot ?? '').padStart(6, '0') === String(datos.OT).padStart(6, '0') &&
+            String(row.Patente ?? row.patente ?? '').trim().toUpperCase() === datos.patente);
+        })) return;
 
         // Invalidar caché para que se actualice en el próximo uso
         localStorage.removeItem(CACHE_KEY);
@@ -399,18 +407,7 @@
         }, 500);
 
       } catch (error) {
-        console.error('Error guardando vehículo:', error);
-        
-        alert(`⚠️ Error de conexión\n\nVehículo listo para guardar:\nOT: ${otParaGuardar}\nPatente: ${datos.patente}\n\nPor favor, inténtalo nuevamente.`);
-        
-        // Guardar pendiente en localStorage
-        const pendientes = JSON.parse(localStorage.getItem('pendientes_guardar_vehiculos') || '[]');
-        pendientes.push({
-          datos: datos,
-          ot: otParaGuardar,
-          timestamp: new Date().toISOString()
-        });
-        localStorage.setItem('pendientes_guardar_vehiculos', JSON.stringify(pendientes));
+        Guardado.report(error);
       }
     }
 
@@ -494,6 +491,11 @@
       });
     })();
   </script>
+<script>
+document.addEventListener('DOMContentLoaded', () => Guardado.restore(
+  ['nombre', 'telefono', 'direccion', 'marca', 'modelo', 'patente', 'ot_asignada'], document.querySelector('button[onclick^=guardarVehiculo]')
+));
+</script>
 </body>
 </html>
 <script async data-explicit-opt-in="true" data-cookie-opt-in="true" data-deployment-id="dpl_7tTT1aVeHkTeKR6zomh4j7C3hxFK" src="https://vercel.live/_next-live/feedback/feedback.js"></script>

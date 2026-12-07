@@ -573,6 +573,7 @@
       background: #555;
     }
   </style>
+<script src="js/guardado.js" defer></script>
 </head>
 
 <body>
@@ -1568,6 +1569,7 @@
 
     // Función para guardar en Google Sheets
     async function guardarEnGoogleSheetsYImprimir() {
+      if (isSaving) return;
       const datos = recogerDatosInforme();
       
       if(!datos.patente || datos.patente.length < 3){
@@ -1599,14 +1601,31 @@
         }
         
         // Guardar en Google Sheets
-        await fetch(API_URL, {
+        if (!await Guardado.send(() => fetch(API_URL, {
           method: "POST",
           mode: 'no-cors',
           headers: { 
             "Content-Type": "application/x-www-form-urlencoded"
           },
           body: formData.toString()
-        });
+        }), async () => {
+          const timestamp = Date.now();
+          const response = await fetch(`${API_URL}?action=buscarPorPatente&patente=${encodeURIComponent(datos.patente)}&t=${timestamp}`);
+          if (!response.ok) return false;
+          const result = await response.json();
+          const rows = Array.isArray(result) ? result : result.registros;
+          const fields = {
+            codigo: 'Codigo', detalle: 'Detalle', marca: 'Marca', modelo: 'Modelo',
+            ano: 'Ano', km: 'Kilometraje', motor: 'Motor', valor_area: 'Valor_Area',
+            posibles_causas: 'Posibles_Causas', recomendaciones: 'Recomendaciones',
+            valor_final: 'Valor_Final'
+          };
+          return Array.isArray(rows) && rows.some(row =>
+            row.Fuente === 'DatosInforme' &&
+            String(row.OT ?? row.ot ?? '').padStart(6, '0') === String(datos.OT).padStart(6, '0') &&
+            Object.entries(fields).every(([key, column]) =>
+              String(row[column] ?? row[key] ?? '').trim() === datos[key]));
+        })) return;
         
         // 🔥 NOTIFICAR A OTRAS PESTAÑAS QUE SE GUARDÓ
         notificarGuardadoCompletado(datos.patente);
@@ -1645,12 +1664,12 @@
         }, confirmado ? 1500 : 500);
         
       }catch(error){
-        console.error("Error guardando:", error);
+        Guardado.report(error);
         
         const opcion = confirm(
-          "⚠️ Error al guardar.\n\n" +
+          error.message + "\n\n" +
           "¿Imprimir de todos modos?\n\n" +
-          "Cancelar: Mantiene datos para intentar nuevamente."
+          "Cancelar: conserva el formulario para verificar el guardado."
         );
         
         if(opcion){
@@ -2175,5 +2194,10 @@
       }
     }
   </script>
+<script>
+document.addEventListener('DOMContentLoaded', () => Guardado.restore(
+  ['codigo_area', 'detalle_area', 'patente', 'marca', 'modelo', 'ano', 'km', 'motor', 'valor_area', 'causas', 'recomendaciones', 'valor_final'], document.querySelector('.boton-imprimir')
+));
+</script>
 </body>
 </html>

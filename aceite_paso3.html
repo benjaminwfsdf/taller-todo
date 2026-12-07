@@ -55,6 +55,7 @@
     }
     .btn:hover{background:var(--brand);}
   </style>
+<script src="js/aceite.js"></script>
 </head>
 
 <body>
@@ -100,7 +101,7 @@
         ❌ Debes completar los pasos y seleccionar el estado del tapón.
       </div>
 
-      <button class="btn" onclick="guardarPaso()">Guardar y continuar</button>
+      <button class="btn" id="guardarAceite">Guardar y continuar</button>
 
     </div>
   </div>
@@ -110,13 +111,9 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbxEYzoxATV0Cqn6zpug6PPTBRyO62XToCtEhk2F_Hgrq9v99f8zZr473PB6j_5v8e1qwA/exec";
 const id = sessionStorage.getItem("aceite_id");
 
-async function apiGet(p){
-  const r = await fetch(API_URL + "?" + new URLSearchParams(p));
-  return r.json();
-}
+
 
 async function guardarPaso(){
-  try{
     if(!id){
       alert("Sesión perdida.");
       location.href="aceite_nuevo.html";
@@ -129,10 +126,10 @@ async function guardarPaso(){
 
     if(!ok || !estado){
       error.style.display="block";
-      return;
+      throw new Error("Completa los campos obligatorios.");
     }
 
-    await apiGet({
+    await Aceite.save(API_URL, {
       action: "actualizar_servicio",
       id_servicio: id,
       p3_motor_temperatura_ok: temp.checked ? "SI" : "NO",
@@ -142,13 +139,10 @@ async function guardarPaso(){
       p3_observaciones: obs
     });
 
-    location.href="aceite_paso4.html";
+    Aceite.next("aceite_paso4.html");
 
-  }catch(e){
-    console.error(e);
-    alert("Error de conexión con la API");
-  }
 }
+Aceite.setup(document.getElementById("guardarAceite"), guardarPaso);
 </script>
 
 </body>

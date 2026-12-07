@@ -75,5 +75,15 @@ h2{margin:0 0 14px;font-size:clamp(20px,5vw,26px)}
     <a href="index.html" class="btn">⬅ Volver al inicio</a>
   </div>
 </div>
+<script>
+  const resume = sessionStorage.getItem('taller:aceite:resume');
+  if (sessionStorage.getItem('aceite_id') && /^aceite_(paso[1-6]|cierre)\.html$/.test(resume || '')) {
+    const link = document.createElement('a');
+    link.href = resume;
+    link.className = 'btn';
+    link.textContent = 'Reanudar servicio abierto';
+    (document.querySelector('main, .wrap, .container') || document.body).append(link);
+  }
+</script>
 </body>
 </html>
