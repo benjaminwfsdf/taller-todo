@@ -15,16 +15,6 @@
 
   <link rel="stylesheet" href="/css/styles.css" media="screen">
 <style>
-    #auth-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:99999;backdrop-filter:blur(2px)}
-    #auth-card{background:#fff;width:min(92vw,380px);border:1px solid #000;border-radius:10px;padding:18px;box-shadow:0 4px 0 #000;font-family:Arial,sans-serif}
-    #auth-card h3{margin:0 0 10px;font-size:18px}
-    #auth-card .row{margin:8px 0}
-    #auth-card input[type=text],#auth-card input[type=password]{width:100%;padding:10px;font-size:16px;border:1px solid #000;border-radius:6px}
-    #auth-card button{margin-top:10px;width:100%;padding:10px;font-size:14px;cursor:pointer;border:1px solid #000;border-radius:6px;background:#fff;box-shadow:0 2px 0 #000}
-    #auth-error{color:#b30000;font-size:12px;height:16px;margin-top:6px;font-weight:bold}
-    .shake{animation:shake .2s linear 2}
-    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-
     /* Modal de coincidencias OT - SIMPLIFICADO */
     #modal-coincidencias{
       position:fixed;
@@ -239,7 +229,6 @@
       body { margin: 0; padding: 0; box-shadow: none; border: none; }
       .fab { display: none !important; }
       #modal-coincidencias { display: none !important; }
-      #auth-overlay { display: none !important; }
       .no-print { display: none !important; }
       .reinicio-indicator { display: none !important; }
       .sync-indicator { display: none !important; }
@@ -586,19 +575,6 @@
   <!-- Indicador de sincronización -->
   <div class="sync-indicator" id="syncIndicator">🔄 Sincronizado</div>
 
-  <!-- Modal auth -->
-  <div id="auth-overlay" aria-hidden="true">
-    <div id="auth-card">
-      <h3>Acceso</h3>
-      <p style="margin:0 0 6px; font-size:13px">Ingresa tus credenciales para continuar.</p>
-      <div class="row"><input id="auth-user" name="username" type="text" inputmode="email" autocapitalize="none" autocorrect="off" placeholder="tu@correo.com" autocomplete="username" /></div>
-      <div class="row"><input id="auth-pin" name="password" type="password" autocomplete="current-password" placeholder="••••••••" /></div>
-      <div id="auth-error"></div>
-      <button id="auth-btn">Entrar</button>
-      <p style="font-size:11px;opacity:.7;margin-top:8px">Cerrar sesión: <b>Ctrl+L</b></p>
-    </div>
-  </div>
-
   <!-- MODAL DE COINCIDENCIAS OT - SIMPLIFICADO -->
   <div id="modal-coincidencias">
     <div class="modal-card">
@@ -700,67 +676,6 @@
       <strong>NOTA: COMPROBANTE VALIDO PARA SEGUNDO SCANNER (7 DÍAS)</strong>
     </div>
   </div>
-
-  <!-- ====== AUTH ====== -->
-  <script>
-    (function(){
-      const PASS_HASH = "76c4d54885353802045d21b7b97d9b892f5b7c72fd0eff29f366d9d44dd0b0cd";
-      const HOURS_VALID = 12;
-      const storeKey = "auth_until_ts";
-      const STORAGE = localStorage;
-
-      const $ov = document.getElementById('auth-overlay');
-      const $user = document.getElementById('auth-user');
-      const $pin = document.getElementById('auth-pin');
-      const $btn = document.getElementById('auth-btn');
-      const $err = document.getElementById('auth-error');
-
-      const now = () => Date.now();
-      const isAuthed = () => {
-        const until = parseInt(STORAGE.getItem(storeKey) || "0", 10);
-        return until && until > now();
-      };
-      const setAuthed = (h) => STORAGE.setItem(storeKey, String(now() + (h||HOURS_VALID)*3600*1000));
-      const logout = () => { STORAGE.removeItem(storeKey); sessionStorage.removeItem(storeKey); location.reload(); };
-
-      async function sha256Hex(text){
-        const enc = new TextEncoder().encode(text);
-        const buf = await crypto.subtle.digest("SHA-256", enc);
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-      }
-
-      async function tryLogin(){
-        $err.textContent = "";
-        const pin = ($pin.value || "").trim();
-        if (!pin) { $err.textContent = "Ingresa la clave."; $pin.focus(); return; }
-        const h = await sha256Hex(pin);
-        if (h === PASS_HASH){
-          setAuthed(HOURS_VALID);
-          $ov.style.display = "none";
-          $ov.setAttribute("aria-hidden","true");
-          $pin.value = "";
-        } else {
-          $err.textContent = "Clave incorrecta.";
-          const card = document.getElementById('auth-card');
-          card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-          $pin.select();
-        }
-      }
-
-      if (!isAuthed()){
-        $ov.style.display = "flex";
-        $ov.setAttribute("aria-hidden","false");
-        setTimeout(()=> ($user.value ? $pin.focus() : $user.focus()), 0);
-      }
-
-      $btn.addEventListener('click', tryLogin);
-      $pin.addEventListener('keydown', (e)=>{ if (e.key === 'Enter') tryLogin(); });
-
-      document.addEventListener('keydown', (e)=>{
-        if (e.ctrlKey && (e.key === 'l' || e.key === 'L')) { e.preventDefault(); logout(); }
-      });
-    })();
-  </script>
 
   <!-- ====== Script principal MODIFICADO ====== -->
   <script>
