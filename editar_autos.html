@@ -368,6 +368,7 @@
   </style>
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 <body>
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
@@ -679,20 +680,26 @@
           ? '<span class="badge-listo">LISTO</span>'
           : estado.toUpperCase() === "REPARACIÓN" 
             ? '<span class="badge-reparacion">REPARACIÓN</span>'
-            : estado;
+            : TallerSecurity.html(estado);
         
         tr.innerHTML = `
-          <td>${v._fila}</td>
+          <td>${TallerSecurity.html(v._fila)}</td>
           <td>${formatearFecha(v["Fecha"])}</td>
-          <td>${v["OrdenTrabajo"] || ""}</td>
-          <td>${v["Nombre"] || ""}</td>
-          <td><strong>${v["Patente"] || ""}</strong></td>
+          <td>${TallerSecurity.html(v["OrdenTrabajo"] || "")}</td>
+          <td>${TallerSecurity.html(v["Nombre"] || "")}</td>
+          <td><strong>${TallerSecurity.html(v["Patente"] || "")}</strong></td>
           <td>${badge}</td>
-          <td>${v["Detalle Estado"] || ""}</td>
-          <td>${v["Kilometraje"] || ""}</td>
+          <td>${TallerSecurity.html(v["Detalle Estado"] || "")}</td>
+          <td>${TallerSecurity.html(v["Kilometraje"] || "")}</td>
         `;
         
+        tr.tabIndex = 0;
         tr.addEventListener("click", () => cargarEnFormulario(v));
+        tr.addEventListener("keydown", event => {
+          if (!["Enter", " "].includes(event.key)) return;
+          event.preventDefault();
+          cargarEnFormulario(v);
+        });
         tbody.appendChild(tr);
       });
       

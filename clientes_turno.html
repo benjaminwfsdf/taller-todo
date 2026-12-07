@@ -522,7 +522,9 @@
         siguientes.forEach(c => {
           const p = document.createElement("div");
           p.className = "proximo";
-          p.innerHTML = `🚗 <strong>${c.Patente}</strong> - ${c.Modelo}`;
+          const plate = document.createElement('strong');
+          plate.textContent = c.Patente;
+          p.append('🚗 ', plate, ' - ' + c.Modelo);
           div.appendChild(p);
         });
       } else {

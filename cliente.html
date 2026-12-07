@@ -34,6 +34,7 @@
   </style>
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 <body>
   <header>
@@ -78,9 +79,9 @@
         if (resultado) {
           const color = (resultado["Estado"] === "LISTO") ? "#3ddc97" : "#ffbc49";
           contenedor.innerHTML = `
-            <p>🚗 <strong>Patente:</strong> ${resultado["Patente"] || "-"}</p>
-            <p>📞 <strong>Teléfono:</strong> ${resultado["Teléfono"] || "-"}</p>
-            <p>📋 <strong>Estado:</strong> <span style="color:${color}">${resultado["Estado"] || "-"}</span></p>
+            <p>🚗 <strong>Patente:</strong> ${TallerSecurity.html(resultado["Patente"] || "-")}</p>
+            <p>📞 <strong>Teléfono:</strong> ${TallerSecurity.html(resultado["Teléfono"] || "-")}</p>
+            <p>📋 <strong>Estado:</strong> <span style="color:${color}">${TallerSecurity.html(resultado["Estado"] || "-")}</span></p>
           `;
         } else {
           contenedor.textContent = "❌ No se encontró ningún resultado con ese dato.";

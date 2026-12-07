@@ -50,6 +50,7 @@ input{
 </style>
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 
 <body>
@@ -94,6 +95,7 @@ function calcularProximoKm(kmActual, proximo){
 
 async function apiGet(p){
   const r=await fetch(API_URL+"?"+new URLSearchParams(p));
+  if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
 }
 
@@ -120,23 +122,25 @@ async function buscar(){
       <div class="resultado ${i===0?"destacado":""}">
         <div class="info">
           <div class="fecha">${fechaValida(s.fecha_servicio)}</div>
-          <div class="km">${s.km_actual} km</div>
+          <div class="km">${TallerSecurity.html(s.km_actual)} km</div>
           <div class="next">🔔 Próximo servicio: ${proxKm} km</div>
-          <div class="km">📞 ${s.telefono||"—"}</div>
+          <div class="km">📞 ${TallerSecurity.html(s.telefono||"—")}</div>
           ${i===0?'<div class="badge">Último servicio</div>':""}
         </div>
         <div>
-          <div class="link" onclick="ver('${s.id_servicio}')">Ver registro</div><br>
-          ${s.telefono?`<div class="link" onclick="whatsapp('${s.telefono}','${s.patente}')">WhatsApp</div>`:""}
+          <a class="link" href="aceite_publico.html?id=${encodeURIComponent(s.id_servicio)}" target="_blank" rel="noopener">Ver registro</a><br>
+          ${s.telefono?`<button type="button" class="link btn btn-sec" data-tel="${TallerSecurity.html(s.telefono)}" data-patente="${TallerSecurity.html(s.patente)}">WhatsApp</button>`:""}
         </div>
       </div>
     `;
   }).join("");
+  box.querySelectorAll('[data-tel]').forEach(button => button.addEventListener('click', () =>
+    whatsapp(button.dataset.tel, button.dataset.patente)));
 }
 
 function whatsapp(tel,pat){
   const msg=`Hola 👋 Desde *El Señor de los Scanner*.\nTu ${pat} ya corresponde a cambio de aceite.`;
-  window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`,"_blank");
+  window.open(`https://wa.me/${tel.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`,"_blank");
 }
 
 function ver(id){

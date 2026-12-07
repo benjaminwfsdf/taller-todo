@@ -409,6 +409,7 @@
   </style>
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
+<script src="/js/seguridad.js"></script>
 </head>
 <body>
   <div class="topbar">WWW.ELSEÑORDELOSESCANER.CL</div>
@@ -557,7 +558,7 @@
         console.error("Error al buscar informes:", error);
         resultadosDiv.innerHTML = `
           <div class="no-results">
-            ❌ Error al buscar informes: ${error.message}<br>
+            ❌ Error al buscar informes: ${TallerSecurity.html(error.message)}<br>
             <button class="btn" onclick="buscarInformes()" style="margin-top: 10px;">Reintentar</button>
           </div>
         `;
@@ -571,7 +572,7 @@
       if (informes.length === 0) {
         resultadosDiv.innerHTML = `
           <div class="no-results">
-            No se encontraron informes de diagnóstico para la patente: <strong>${patenteBuscada}</strong>
+            No se encontraron informes de diagnóstico para la patente: <strong>${TallerSecurity.html(patenteBuscada)}</strong>
           </div>
         `;
         return;
@@ -579,7 +580,7 @@
       
       let html = `
         <div style="color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 16px; width: 100%;">
-          📊 ${informes.length} informe(s) de diagnóstico encontrado(s) para: <span style="color: #00ff8c;">${patenteBuscada}</span>
+          📊 ${informes.length} informe(s) de diagnóstico encontrado(s) para: <span style="color: #00ff8c;">${TallerSecurity.html(patenteBuscada)}</span>
         </div>
       `;
       
@@ -618,27 +619,27 @@
             <div class="data-grid">
               <div class="data-item">
                 <span class="data-label">Patente</span>
-                <span class="data-value" style="font-weight: 700; color: #00ff8c;">${patente}</span>
+                <span class="data-value" style="font-weight: 700; color: #00ff8c;">${TallerSecurity.html(patente)}</span>
               </div>
               
               <div class="data-item">
                 <span class="data-label">Marca</span>
-                <span class="data-value">${marca}</span>
+                <span class="data-value">${TallerSecurity.html(marca)}</span>
               </div>
               
               <div class="data-item">
                 <span class="data-label">Modelo</span>
-                <span class="data-value">${modelo}</span>
+                <span class="data-value">${TallerSecurity.html(modelo)}</span>
               </div>
               
               <div class="data-item">
                 <span class="data-label">Año</span>
-                <span class="data-value">${ano}</span>
+                <span class="data-value">${TallerSecurity.html(ano)}</span>
               </div>
               
               <div class="data-item">
                 <span class="data-label">KM</span>
-                <span class="data-value">${km}</span>
+                <span class="data-value">${TallerSecurity.html(km)}</span>
               </div>
             </div>
             

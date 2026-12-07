@@ -155,3 +155,30 @@
   .history-group ul { padding-inline-start: 1.2rem; }
   .history-group li + li { margin-block-start: .45rem; }
 }
+
+@media screen {
+  body.report-editor {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .report-editor #paper {
+    width: min(21cm, calc(100% - 1rem));
+    min-height: auto;
+    color: #17191c;
+    color-scheme: light;
+  }
+  .report-editor :is(#paper, #auth-card) :is(input, textarea, select, button) {
+    background: #fff;
+    color: #17191c;
+  }
+  .report-editor #paper .titulo { background: var(--brand); }
+  .report-editor #auth-card { color: #17191c; }
+  @media (max-width: 600px) {
+    .report-editor #paper { padding: .8rem; }
+    .report-editor #paper .form-grid td { display: block; width: 100%; }
+    .report-editor #paper .contacto-wrap, .report-editor #paper .valor-final {
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+  }
+}
