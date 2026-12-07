@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Historial por patente · Taller Todo</title>
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/historial.js" defer></script>
+</head>
+<body>
+  <header class="topbar history-top">
+    <img src="/icons/icon-192.png" width="38" height="38" alt="Taller Todo">
+    <a class="btn btn-back" href="/index.html">← Menú principal</a>
+  </header>
+  <main class="history-page">
+    <h1>Historial por patente</h1>
+    <form id="history-search">
+      <label for="history-plate">Patente</label>
+      <div class="menu-search-row">
+        <input id="history-plate" required maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="ABCD12">
+        <button type="submit" class="btn">Consultar</button>
+        <button type="reset" class="btn btn-sec">Limpiar</button>
+      </div>
+    </form>
+    <p id="history-message" role="status" class="app-status"></p>
+    <div id="history-results" class="history-results"></div>
+  </main>
+</body>
+</html>

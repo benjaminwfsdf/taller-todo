@@ -156,7 +156,7 @@
       <div class="subtitulo">🔜 Próximos</div>
       <div id="proximos"></div>
 
-      <a href="../index.html" class="back">← Volver al Panel Principal</a>
+      <a href="index.html" class="back">← Volver al Panel Principal</a>
       <div class="footer">© 2025 <strong>Benjamin González</strong>. Todos los derechos reservados.</div>
     </div>
   </div>
@@ -312,13 +312,14 @@
     async function enviarPushReal(titulo, mensaje, enEspera) {
       console.log('📤 ENVIANDO PUSH REAL - Estado actual:', enEspera, 'autos');
       
+      let viaWorker = false;
       try {
         // 2. Verificar si podemos enviar push nativo
         if ('serviceWorker' in navigator && 'PushManager' in window) {
           try {
-            const registration = await navigator.serviceWorker.ready;
+            const registration = await navigator.serviceWorker.getRegistration();
             
-            if (registration.active) {
+            if (registration?.active) {
               // Enviar mensaje al Service Worker para notificación NATIVA
               registration.active.postMessage({
                 type: 'SEND_PUSH_NOTIFICATION',
@@ -337,7 +338,7 @@
                 }
               });
               
-              return;
+              viaWorker = true;
             }
           } catch (swError) {
             console.warn('⚠️ Error con Service Worker:', swError.message);
@@ -351,11 +352,11 @@
           });
         }, 500);
         
-        notificar(titulo, mensaje);
+        if (!viaWorker) notificar(titulo, mensaje);
       } catch (error) {
         console.error('❌ Error enviando push:', error);
         // Aún así mostrar notificación local
-        notificar(titulo, mensaje);
+        if (!viaWorker) notificar(titulo, mensaje);
       }
     }
 
