@@ -17,18 +17,40 @@
   offline.textContent = 'Sin conexión. Las consultas y el guardado pueden quedar pendientes.';
   function connection() { offline.hidden = navigator.onLine; }
   connection();
-  document.querySelector('.topbar, .top')?.after(offline);
+  const topbar = document.querySelector('.topbar, .top');
+  if (topbar) {
+    if (!topbar.querySelector('img')) topbar.classList.add('app-brand-mark');
+    topbar.after(offline);
+  }
   addEventListener('online', connection);
   addEventListener('offline', connection);
 
   if (location.pathname.endsWith('/informe_dl.html') || location.pathname.endsWith('/informes.html')) return;
-  for (const table of document.querySelectorAll('table')) {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'table-scroll';
+  function makeTableScrollable(table) {
+    if (table.closest('.table-scroll') || !table.isConnected) return;
+    const parent = table.parentElement;
+    const wrapper = parent.matches('.table-wrap') && parent.children.length === 1
+      ? parent : document.createElement('div');
+    wrapper.classList.add('table-scroll');
     wrapper.tabIndex = 0;
     wrapper.setAttribute('role', 'region');
     wrapper.setAttribute('aria-label', table.caption?.textContent || 'Tabla con desplazamiento');
-    table.before(wrapper);
-    wrapper.append(table);
+    if (wrapper !== parent) {
+      table.before(wrapper);
+      wrapper.append(table);
+    }
   }
+
+  document.querySelectorAll('table').forEach(makeTableScrollable);
+  // Los resultados de búsqueda, ventas y reportes pueden aparecer después de la carga.
+  const updates = new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        if (node.matches('table')) makeTableScrollable(node);
+        else node.querySelectorAll('table').forEach(makeTableScrollable);
+      }
+    }
+  });
+  updates.observe(document.body, {subtree: true, childList: true});
 })();

@@ -569,6 +569,7 @@
 </head>
 
 <body class="report-editor">
+  <header class="topbar no-print">Editor de informes</header>
   <!-- Indicador de reinicio OT -->
   <div class="reinicio-indicator" id="reinicioIndicator">🔄 Nueva OT en <span id="tiempoRestante">60</span>s</div>
   
@@ -1541,9 +1542,9 @@
               String(row[column] ?? row[key] ?? '').trim() === sent[key]));
         }, async () => datos, datos.patente)) return;
         
-        // 🔥 NOTIFICAR A OTRAS PESTAÑAS QUE SE GUARDÓ
         botonGuardar.disabled = true;
 
+        // 🔥 NOTIFICAR A OTRAS PESTAÑAS QUE SE GUARDÓ
         notificarGuardadoCompletado(datos.patente);
         
         // Mostrar confirmación
