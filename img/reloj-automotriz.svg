@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" width="800" height="260">
+  <defs>
+    <linearGradient id="paint" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#86101d"/>
+      <stop offset=".29" stop-color="#e8454b"/>
+      <stop offset=".43" stop-color="#ac1527"/>
+      <stop offset=".69" stop-color="#710c1d"/>
+      <stop offset=".9" stop-color="#a5192a"/>
+      <stop offset="1" stop-color="#410912"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".7" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#414b56"/>
+      <stop offset=".4" stop-color="#19212c"/>
+      <stop offset=".68" stop-color="#0d1118"/>
+      <stop offset="1" stop-color="#26252e"/>
+    </linearGradient>
+    <linearGradient id="ridge">
+      <stop stop-color="#f93e49" stop-opacity="0"/>
+      <stop offset=".27" stop-color="#ffc1b7"/>
+      <stop offset=".65" stop-color="#ff827c"/>
+      <stop offset="1" stop-color="#f93e49" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".3" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f5f2f2"/>
+      <stop offset=".29" stop-color="#888f99"/>
+      <stop offset=".62" stop-color="#3f4652"/>
+      <stop offset="1" stop-color="#bbc3ca"/>
+    </linearGradient>
+    <radialGradient id="tire" cx=".38" cy=".32" r=".72">
+      <stop stop-color="#3c414a"/>
+      <stop offset=".66" stop-color="#191b20"/>
+      <stop offset="1" stop-color="#050609"/>
+    </radialGradient>
+    <radialGradient id="road">
+      <stop stop-color="#010106" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#010106" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="headwall">
+      <stop stop-color="#e0f4ff" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#c7e6ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tailwall">
+      <stop stop-color="#ff234a" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#ff234a" stop-opacity="0"/>
+    </radialGradient>
+    <path id="spoke" d="M-3-5-8-22l2-10 6-.5L2-22 6-6Z" fill="url(#rim)" stroke="#bcc1c6" stroke-opacity=".24" stroke-width=".8"/>
+    <g id="wheel">
+      <circle r="50" fill="url(#tire)" stroke="#090a0d" stroke-width="3"/>
+      <circle r="46" fill="none" stroke="#6e737a" stroke-opacity=".35" stroke-width="1.5"/>
+      <circle r="39" fill="#22252d" stroke="url(#rim)" stroke-width="2.2"/>
+      <circle r="33" fill="#111419" stroke="#575f6a" stroke-width="1"/>
+      <circle r="28" fill="#3c4149" stroke="#626872" stroke-width="1.2"/>
+      <path d="M-20-19a27 27 0 0 1 13-7v15l-8 5-9-3Z" fill="#a43742"/>
+      <circle r="24" fill="none" stroke="#171a20" stroke-width="1.2" stroke-dasharray="1.5 4"/>
+      <g>
+        <use href="#spoke"/>
+        <use href="#spoke" transform="rotate(45)"/>
+        <use href="#spoke" transform="rotate(90)"/>
+        <use href="#spoke" transform="rotate(135)"/>
+        <use href="#spoke" transform="rotate(180)"/>
+        <use href="#spoke" transform="rotate(225)"/>
+        <use href="#spoke" transform="rotate(270)"/>
+        <use href="#spoke" transform="rotate(315)"/>
+      </g>
+      <circle r="10" fill="#232730" stroke="#8d949e" stroke-width="1.2"/>
+      <circle r="3.4" fill="#78828f"/>
+    </g>
+  </defs>
+  <style>
+    .led { animation: light-on 1.25s ease-out both; }
+    .rear-led { animation-delay: .12s; }
+    @keyframes light-on {
+      from { opacity: .18; }
+      to { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .led { animation: none; }
+    }
+  </style>
+  <ellipse cx="400" cy="228" rx="378" ry="23" fill="url(#road)"/>
+  <ellipse class="led rear-led" cx="48" cy="129" rx="48" ry="29" fill="url(#tailwall)"/>
+  <ellipse class="led" cx="754" cy="133" rx="46" ry="34" fill="url(#headwall)"/>
+  <path d="M36 171C33 151 34 135 41 119l10-13c21-8 53-15 103-21 47-36 91-57 151-65 52-7 105-5 158 3 54 8 94 39 123 66 56 1 114 8 159 25 19 8 28 19 29 31l-7 32-17 12-45 8h-16a56 56 0 0 0-111 0H219a56 56 0 0 0-111 0h-8l-44-8c-11-3-17-9-20-18Z" fill="url(#paint)" stroke="#63101e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M42 165c14 8 39 13 60 15a62 62 0 0 1 123 4h347a63 63 0 0 1 123-3l53-10 22-11-4 17-18 12-43 8h-16a56 56 0 0 0-111 0H219a56 56 0 0 0-111 0l-53-8-14-8Z" fill="#360c16"/>
+  <path d="M219 191h359l-4 12H224l-5-5Zm470 0 57-8 19-11-4 13-16 8-54 10Zm-580 0v11l-47-9-19-11 3-6 17 8Z" fill="#111318" stroke="#282229" stroke-width="1.4"/>
+  <path d="M54 115c29-10 63-17 109-22l423 3c56 1 118 9 158 24" fill="none" stroke="url(#ridge)" stroke-width="2.3"/>
+  <path d="M163 88c41-32 81-54 140-62 57-8 109-4 155 3 52 8 92 39 115 60l-12 6-369 1-29-5Z" fill="#101116" stroke="#682330" stroke-width="2"/>
+  <path d="M194 90c38-29 74-46 116-54 51-8 104-6 147 1 41 8 78 29 105 52l-14 2-347 1Z" fill="url(#glass)" stroke="#525663" stroke-width="1.4"/>
+  <path d="M208 81c38-25 74-37 117-41 40-5 80-3 110 1-77-3-154 10-223 43Zm232-40c41 3 73 17 99 34l-17-5a252 252 0 0 0-88-26Z" fill="#c4d1e6" opacity=".15"/>
+  <path d="M354 33h10l11 58h-14Zm103 5 10 2 20 50h-10Zm78 32 13 9 8 10h-8Z" fill="#0c1016"/>
+  <path d="M192 96h368m-374-5-20-3m399 5 20-3" fill="none" stroke="#3b333b" stroke-width="1.2"/>
+  <path d="M63 124c17 1 42 1 71 0l33-7m541 10 35-3 20 5m-516 48c104 3 210 3 314-2" fill="none" stroke="#f87977" stroke-opacity=".4" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M223 163c60 8 113 9 190 9l145-4m-195-71 2 33 3 39m188-74 13 30-9 36" fill="none" stroke="#47101c" stroke-opacity=".66" stroke-width="1.4"/>
+  <path d="M304 105h26m157 0h26" fill="none" stroke="#4a1019" stroke-width="4" stroke-linecap="round"/>
+  <path d="M305 104h24m159 0h24" fill="none" stroke="#ed7779" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M543 92c7-7 21-7 30-5 4 2 5 6 .5 8l-21 5-11-4Z" fill="#55151e" stroke="#210d12" stroke-width="1.5"/>
+  <path d="M549 90c8-4 16-4 22-3m-403 .5c46-36 87-54 144-62 54-7 107-4 147 4 55 9 92 40 121 61" fill="none" stroke="url(#ridge)" stroke-width="2"/>
+  <path d="M776 151l-6 16-28 9-28 3 15-9 9-13 25-6Zm-736 5 16 11 31 8-25-1-18-6Z" fill="#23212a"/>
+  <path d="M38 126c15-7 39-11 57-9l-6 8-41 11-11-3Z" fill="#360916" stroke="#9a2032" stroke-width="1.2"/>
+  <path class="led rear-led" d="M40 128c16-5 33-8 49-8-12 3-26 9-45 13l-5-1Z" fill="#ff435e"/>
+  <path class="led rear-led" d="M42 129c11-4 26-7 36-8" stroke="#ffb4b2" stroke-width="1" fill="none" stroke-linecap="round"/>
+  <path d="M712 117c19 1 38 5 52 12l3 9-17-1-31-9Z" fill="#221925" stroke="#9a3338" stroke-width="1.15"/>
+  <path class="led" d="M718 120c12 1 30 5 45 11l2 4c-14-5-30-7-45-11Z" fill="#e7f6ff"/>
+  <path class="led" d="M723 123c13 1 33 8 38 10" fill="none" stroke="#f9fdff" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M105 191a58 58 0 0 1 116 0m355 0a57 57 0 0 1 114 0" fill="none" stroke="#f05058" stroke-opacity=".48" stroke-width="2.6"/>
+  <use href="#wheel" transform="translate(163 181)"/>
+  <use href="#wheel" transform="translate(634 181)"/>
+</svg>

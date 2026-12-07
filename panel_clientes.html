@@ -45,7 +45,7 @@
   /* ===== Contenido ===== */
   .wrap{ min-height:calc(100% - 60px); display:grid; align-items:center; justify-items:center; padding:3vmin; }
   .panel{
-    width:min(2200px,94vw);
+    width:min(3080px,94vw);
     background:linear-gradient(180deg, rgba(15,15,17,.60), rgba(15,15,17,.85));
     border:3px solid var(--brand); border-radius:var(--r); box-shadow:var(--shadow);
     padding:20px;
@@ -65,10 +65,52 @@
   .dot.live{ background:var(--live); box-shadow:0 0 0 3px rgba(22,163,74,.22) }
 
   /* ===== Reloj ===== */
-  .clock{ display:flex; flex-direction:column; gap:6px }
-  .time{ font-size: clamp(44px, 6vw, 180px); line-height:1; font-weight:900; letter-spacing:1.8px; text-shadow:0 4px 14px rgba(0,0,0,.45) }
-  .time .sec{ opacity:.5; font-weight:700; font-size:.46em; margin-left:.25em }
-  .date{ font-size: clamp(16px,2.4vw,22px); color:var(--muted) }
+  .clock{ margin-block:8px 0; }
+  .clock-car{
+    position:relative;
+    container-type:inline-size;
+    aspect-ratio:800 / 260;
+    background:radial-gradient(ellipse at 50% 80%, #5b0b1a55, transparent 66%);
+  }
+  .clock-car img{ display:block; width:100%; height:100%; }
+  .time{
+    position:absolute;
+    inset:54.5% auto auto 50%;
+    transform:translate(-50%, -50%);
+    display:flex;
+    align-items:center;
+    gap:.14em;
+    font-size:clamp(1.4rem, 4.6vw, 6.5rem);
+    font-size:clamp(1.4rem, 10.2cqi, 6.5rem);
+    line-height:.92;
+    color:#fff;
+    font-weight:850;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-.055em;
+    white-space:nowrap;
+    text-shadow:0 2px 7px #29020bef;
+  }
+  .time-meta{
+    display:grid;
+    gap:.18em;
+    align-content:center;
+    min-inline-size:1.4em;
+    color:#ffe7e8;
+    font-weight:700;
+    font-size:.34em;
+    letter-spacing:0;
+    text-align:left;
+  }
+  .clock-footer{ display:flex; gap:.4rem .8rem; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+  .date{ font-size:clamp(.9rem, 1.28vw, 1.5rem); color:var(--muted); }
+  .clock-format{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--card-border);
+    font-weight:700;
+    font-size:.85rem;
+    padding:.25rem .65rem;
+  }
 
   /* ===== Tarjetas ===== */
   .card{
@@ -94,11 +136,27 @@
   .proximo .patente{ font-size:clamp(1.3rem, 1.9vw, 3rem); color:#fff; }
   #siguientes{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap:.65rem; }
   .turno{ min-width:0; text-align:center; animation: llegada 220ms ease-out; }
-  .turno-vehiculo{ display:grid; place-items:center; position:relative; margin-inline:auto; width:min(100%, 12rem); aspect-ratio: 2.5; color:#bfa5a5; }
-  .turno-vehiculo svg{ width:100%; height:100%; }
-  .turno-vehiculo span{ position:absolute; inset:27% 0 auto; color:#fff; font-size:clamp(1.25rem, 1.6vw, 2.4rem); font-weight:900; }
-  .atendiendo .turno-vehiculo{ width:min(100%, 20rem); color:#ff7777; }
-  .atendiendo .turno-vehiculo span{ font-size:clamp(1.75rem, 2.5vw, 4rem); }
+  .turno-posicion{
+    display:grid;
+    place-items:center;
+    inline-size:max-content;
+    min-inline-size:2.1em;
+    padding:.28em .48em;
+    margin:.35rem auto;
+    border:1px solid var(--card-border);
+    border-radius:var(--control-radius);
+    background:var(--panel);
+    color:#fff;
+    font-size:clamp(1.05rem, 1.1vw, 1.9rem);
+    font-weight:850;
+    font-variant-numeric:tabular-nums;
+    line-height:1;
+  }
+  .atendiendo .turno-posicion{
+    border-color:#a94449;
+    background:#38151a;
+    font-size:clamp(1.2rem, 1.5vw, 2.35rem);
+  }
   #actual{ border:2px solid #ba3838; min-block-size:120px; display:grid; place-items:center; }
   .turno-estado{ display:block; color:#ffacac; }
   @keyframes llegada{ from{opacity:.5; transform:translateY(4px)} to{opacity:1; transform:translateY(0)} }
@@ -106,6 +164,9 @@
     .panel{ padding:clamp(1.5rem, 2vw, 4rem); }
     .section-title{ font-size:clamp(1.5rem, 1.8vw, 4rem); }
     .modelo,.loc,.date,.muted{ font-size:clamp(1rem, 1.15vw, 2.2rem); }
+    .turno-estado,.status{ font-size:clamp(1rem, .85vw, 1.7rem); }
+    .wx h3,.wx-desc,.v{ font-size:clamp(1rem, .82vw, 1.7rem); }
+    .k{ font-size:clamp(.75rem, .66vw, 1.3rem); }
   }
   .modelo{ text-align:center; margin-top:8px; color:#cfd6de }
 
@@ -120,11 +181,15 @@
   .btn:hover{ background:var(--brand); box-shadow:0 6px 16px rgba(179,0,0,.35) }
   .btn:active{ transform:translateY(1px) }
 
-  /* Botón flotante fullscreen (opcional) */
+  /* El control en línea queda disponible cuando el panel se apila. */
   .fs{
     position:fixed; bottom:18px; right:18px; z-index:9;
     padding:10px 14px; font-size:18px; background:#0c0c0e; color:#fff;
     border:2px solid var(--brand); border-radius:50%; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,.5)
+  }
+  @media (max-width:850px){
+    .controls .btn{ min-width:0; }
+    .fs{ display:none; }
   }
 </style>
 <link rel="stylesheet" href="/css/styles.css">
@@ -148,8 +213,20 @@
           </header>
 
           <section class="clock" aria-label="Hora y fecha">
-            <div class="time" id="hora"><span id="horaPrincipal">--:--</span><span class="sec" id="segundos">--</span></div>
-            <div class="date" id="fecha">—</div>
+            <div class="clock-car">
+              <img src="/img/reloj-automotriz.svg" alt="" width="800" height="260" fetchpriority="high">
+              <time class="time" id="hora">
+                <span id="horaPrincipal">--:--</span>
+                <span class="time-meta">
+                  <span id="segundos">--</span>
+                  <span id="meridiano" hidden></span>
+                </span>
+              </time>
+            </div>
+            <div class="clock-footer">
+              <div class="date" id="fecha">—</div>
+              <button id="formatoHora" class="clock-format" type="button" aria-label="Formato de 12 horas" aria-pressed="false">24 h</button>
+            </div>
           </section>
 
           <aside class="card wx" aria-label="Clima actual" style="margin-top:14px">
@@ -201,20 +278,65 @@ const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2,'0');
 
 /* ======================= RELOJ ======================= */
-let hourFormat = localStorage.getItem("hourFormat") || "24";
-function tick(){
-  const d=new Date();
-  let h=d.getHours(), ampm="";
-  if(hourFormat==="12"){ ampm = h>=12?"PM":"AM"; h = (h%12)||12; }
-  const main = `${pad(h)}:${pad(d.getMinutes())}`;
-  if ($('#horaPrincipal').textContent !== main) $('#horaPrincipal').textContent = main;
-  $('#segundos').textContent = pad(d.getSeconds()) + (ampm ? ' ' + ampm : '');
-  const dias=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
-  const meses=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  $("#fecha").textContent = `${dias[d.getDay()]}, ${d.getDate()} de ${meses[d.getMonth()]}`;
-  setTimeout(tick, 1000);
+const clock = $('#hora');
+const clockMain = $('#horaPrincipal');
+const clockSeconds = $('#segundos');
+const clockPeriod = $('#meridiano');
+const clockDate = $('#fecha');
+const formatButton = $('#formatoHora');
+const dateFormat = new Intl.DateTimeFormat('es-CL', {weekday:'long', day:'numeric', month:'long'});
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let hourFormat = '24';
+try {
+  if (localStorage.getItem('hourFormat') === '12') hourFormat = '12';
+} catch { /* El reloj funciona aunque el almacenamiento esté restringido. */ }
+let tickTimer;
+let lastDay;
+
+function tick(animate = true) {
+  clearTimeout(tickTimer);
+  const now = new Date();
+  const hours = now.getHours();
+  const minutes = pad(now.getMinutes());
+  const seconds = pad(now.getSeconds());
+  const twelveHours = hourFormat === '12';
+  const main = `${pad(twelveHours ? hours % 12 || 12 : hours)}:${minutes}`;
+  if (clockMain.textContent !== main) {
+    clockMain.textContent = main;
+    if (animate && !reducedMotion.matches) {
+      clockMain.animate?.([
+        {opacity:.84, textShadow:'0 0 15px #fff5, 0 2px 7px #29020bef'},
+        {opacity:1, textShadow:'0 2px 7px #29020bef'}
+      ], {duration:440, easing:'ease-out'});
+    }
+  }
+  clockSeconds.textContent = seconds;
+  clockPeriod.hidden = !twelveHours;
+  clockPeriod.textContent = twelveHours ? (hours < 12 ? 'AM' : 'PM') : '';
+  clock.dateTime = `${pad(hours)}:${minutes}:${seconds}`;
+  const day = now.toDateString();
+  if (day !== lastDay) {
+    clockDate.textContent = dateFormat.format(now);
+    lastDay = day;
+  }
+  tickTimer = setTimeout(tick, 1000 - now.getMilliseconds());
 }
-tick();
+
+function showClockFormat() {
+  formatButton.textContent = `${hourFormat} h`;
+  formatButton.setAttribute('aria-pressed', String(hourFormat === '12'));
+  tick(false);
+}
+
+formatButton.addEventListener('click', () => {
+  hourFormat = hourFormat === '12' ? '24' : '12';
+  try { localStorage.setItem('hourFormat', hourFormat); } catch { /* Preferencia de la sesión. */ }
+  showClockFormat();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) tick(false);
+});
+showClockFormat();
 
 /* ======================= CLIMA (Lo Prado) ======================= */
 let unit = localStorage.getItem("unit") || "C";
@@ -268,7 +390,6 @@ setInterval(cargarClima, 15*60*1000);
 /* ======================= TURNOS ======================= */
 const API_URL = "https://script.google.com/macros/s/AKfycbx9IohpNqpxDdqTHrsNqa8gBzwn9w3CHC53JyubyXir6vIqf2LO1SBFxo0AMNVuMPAO8A/exec";
 
-const svgNS = 'http://www.w3.org/2000/svg';
 const cards = new Map();
 let previous = null;
 let requestActive = false;
@@ -283,15 +404,9 @@ function cardFor(vehicle, index, occurrences) {
   let card = cards.get(key);
   if (!card) {
     const node = document.createElement('div');
-    const vehicleIcon = document.createElement('div');
-    vehicleIcon.className = 'turno-vehiculo';
-    const svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('aria-hidden', 'true');
-    const use = document.createElementNS(svgNS, 'use');
-    use.setAttribute('href', '/img/turnos.svg#' + (index % 2 ? 'suv' : 'sedan'));
-    svg.append(use);
     const position = document.createElement('span');
-    vehicleIcon.append(svg, position);
+    position.className = 'turno-posicion';
+    position.setAttribute('role', 'img');
     const title = document.createElement('div');
     title.className = 'patente';
     title.textContent = vehicle.patente;
@@ -300,7 +415,7 @@ function cardFor(vehicle, index, occurrences) {
     model.textContent = 'Modelo: ' + vehicle.modelo;
     const status = document.createElement('strong');
     status.className = 'turno-estado';
-    node.append(status, vehicleIcon, title, model);
+    node.append(status, position, title, model);
     card = {node, status, position};
     cards.set(key, card);
   }
