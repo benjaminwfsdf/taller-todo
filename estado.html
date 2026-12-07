@@ -90,31 +90,28 @@
       const mensajeEl = document.getElementById("mensaje");
       if (!patente) { alert("⚠️ Ingresa la patente."); return; }
 
-      mensajeEl.style.color = "#cfd6de";
-      mensajeEl.textContent = "⏳ Enviando...";
-
       try {
-        if (!await Guardado.send(() => fetch(WEBAPP_URL, {
+        if (!await Guardado.send(signal => fetch(WEBAPP_URL, {
+          signal,
           method: "POST",
           mode: "no-cors",
           body: JSON.stringify({ patente, estado, detalle_estado: "" })
-        }), async () => {
-          const response = await fetch(`${WEBAPP_URL}?action=buscarPorPatente&patente=${encodeURIComponent(patente)}&t=${Date.now()}`);
+        }), async (sent, values, signal) => {
+          const saved = sent || {patente: values.patente?.trim().toUpperCase(), estado: values.estado};
+          if (!saved.patente) return false;
+          const response = await fetch(`${WEBAPP_URL}?action=buscarPorPatente&patente=${encodeURIComponent(saved.patente)}&t=${Date.now()}`, {cache: 'no-store', signal});
           if (!response.ok) return false;
           const result = await response.json();
           const rows = result.registros;
           if (!result.success || !Array.isArray(rows)) return false;
           const latest = rows.filter(row => row.Fuente === "Hoja1")
             .sort((a, b) => new Date(b.Fecha || 0) - new Date(a.Fecha || 0))[0];
-          return String(latest?.Estado || "").trim().toUpperCase() === estado;
-        })) return;
-        mensajeEl.style.color = "#3ddc97";
+          return String(latest?.Estado || "").trim().toUpperCase() === saved.estado;
+        }, async () => ({patente, estado}), patente)) return;
         mensajeEl.textContent = "Estado verificado en el historial. El aviso de WhatsApp queda pendiente de verificación.";
         document.getElementById("patente").value = "";
         document.getElementById("estado").value = "REPARACIÓN";
       } catch (e) {
-        mensajeEl.style.color = "#ff6b6b";
-        mensajeEl.textContent = e.message;
         Guardado.report(e);
       }
     }
@@ -193,7 +190,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => Guardado.restore(
-  ['patente', 'estado'], document.querySelector('#btnGuardar')
+  ['patente', 'estado'], document.querySelector('#btnGuardar'), {status: document.getElementById('mensaje')}
 ));
 </script>
 </body>

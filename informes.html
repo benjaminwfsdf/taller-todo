@@ -1492,7 +1492,7 @@
       const tieneDatosDiagnostico = datos.codigo.trim() || datos.detalle.trim() || 
                                    datos.posibles_causas.trim() || datos.recomendaciones.trim();
       
-      if(!tieneDatosDiagnostico && !datos.valor_final.trim()){
+      if(!Guardado.isPending() && !tieneDatosDiagnostico && !datos.valor_final.trim()){
         if(!confirm("No hay datos de diagnóstico. ¿Continuar?")){
           return;
         }
@@ -1513,17 +1513,18 @@
         }
         
         // Guardar en Google Sheets
-        if (!await Guardado.send(() => fetch(API_URL, {
+        if (!await Guardado.send(signal => fetch(API_URL, {
+          signal,
           method: "POST",
           mode: 'no-cors',
           headers: { 
             "Content-Type": "application/x-www-form-urlencoded"
           },
           body: formData.toString()
-        }), async sent => {
+        }), async (sent, values, signal) => {
           confirmedOT = sent.OT;
           const timestamp = Date.now();
-          const response = await fetch(`${API_URL}?action=buscarPorPatente&patente=${encodeURIComponent(sent.patente)}&t=${timestamp}`);
+          const response = await fetch(`${API_URL}?action=buscarPorPatente&patente=${encodeURIComponent(sent.patente)}&t=${timestamp}`, {cache: "no-store", signal});
           if (!response.ok) return false;
           const result = await response.json();
           const rows = Array.isArray(result) ? result : result.registros;
@@ -1538,9 +1539,11 @@
             String(row.OT ?? row.ot ?? '').padStart(6, '0') === String(sent.OT).padStart(6, '0') &&
             Object.entries(fields).every(([key, column]) =>
               String(row[column] ?? row[key] ?? '').trim() === sent[key]));
-        }, async () => datos)) return;
+        }, async () => datos, datos.patente)) return;
         
         // 🔥 NOTIFICAR A OTRAS PESTAÑAS QUE SE GUARDÓ
+        botonGuardar.disabled = true;
+
         notificarGuardadoCompletado(datos.patente);
         
         // Mostrar confirmación
@@ -1561,24 +1564,13 @@
           mostrarMensajeExito("Informe verificado. Consulta la OT " + confirmedOT + " en el historial.");
         }
 
-        // Solo después de guardar e imprimir (o cancelar), preparar para nueva OT
-        setTimeout(async () => {
-          // Generar nueva OT
-          await cargarSiguienteOT();
-          
-          // IMPORTANTE: NO BORRAR LOS DATOS DEL FORMULARIO
-          // Los datos SE MANTIENEN para el próximo diagnóstico
-          
-          // Preparar para nuevo registro
-          modoNuevoRegistro = true;
-          registroSeleccionado = null;
-          
-          // Reiniciar el contador de reinicio automático
-          reiniciarContadorReinicio();
-          
-          mostrarMensajeExito("✅ Nueva OT lista");
-          
-        }, confirmado ? 1500 : 500);
+        // Preparar la próxima OT cuando termine la acción de impresión.
+        await new Promise(resolve => setTimeout(resolve, confirmado ? 1500 : 500));
+        await cargarSiguienteOT();
+        modoNuevoRegistro = true;
+        registroSeleccionado = null;
+        reiniciarContadorReinicio();
+        mostrarMensajeExito("✅ Nueva OT lista");
         
       }catch(error){
         Guardado.report(error);

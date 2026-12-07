@@ -110,28 +110,14 @@
       <div class="header"><h1>Agregar Vehículo</h1></div>
 
       <div class="card">
-        <table>
-          <thead>
-            <tr>
-              <th>Nombre del Dueño</th>
-              <th>Teléfono</th>
-              <th>Dirección</th>
-              <th>Marca</th>
-              <th>Modelo</th>
-              <th>Patente</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><input type="text" id="nombre"></td>
-              <td><input type="text" id="telefono" maxlength="14" value="+56 9 " oninput="formatearTelefono(this)" style="text-transform:none"></td>
-              <td><input type="text" id="direccion"></td>
-              <td><input type="text" id="marca"></td>
-              <td><input type="text" id="modelo"></td>
-              <td><input type="text" id="patente"></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="field-grid">
+          <label>Nombre del dueño <input type="text" id="nombre"></label>
+          <label>Teléfono <input type="text" id="telefono" inputmode="tel" maxlength="14" value="+56 9 " oninput="formatearTelefono(this)" style="text-transform:none"></label>
+          <label>Dirección <input type="text" id="direccion"></label>
+          <label>Marca <input type="text" id="marca"></label>
+          <label>Modelo <input type="text" id="modelo"></label>
+          <label>Patente <input type="text" id="patente"></label>
+        </div>
         
         <!-- Mensaje de autocompletado -->
         <div id="autoCompleteMsg" class="auto-complete-msg"></div>
@@ -326,6 +312,8 @@
        GUARDAR VEHÍCULO
     ============================ */
     async function guardarVehiculo() {
+      const button = document.querySelector('button[onclick^=guardarVehiculo]');
+      if (button.disabled) return;
       const nombre = document.getElementById('nombre').value.trim().toUpperCase();
       const telefono = document.getElementById('telefono').value;
       const direccion = document.getElementById('direccion').value.trim().toUpperCase();
@@ -369,19 +357,22 @@
 
       try {
         // Enviar datos a la API
-        if (!await Guardado.send(() => fetch(API_URL, {
+        if (!await Guardado.send(signal => fetch(API_URL, {
+          signal,
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(datos)
-        }), async sent => {
-          const response = await fetch(API_URL, {cache: 'no-store'});
+        }), async (sent, values, signal) => {
+          const response = await fetch(API_URL, {cache: 'no-store', signal});
           if (!response.ok) return false;
           const rows = await response.json();
           return Array.isArray(rows) && rows.some(row =>
             String(row.OT ?? row.ot ?? row.OrdenTrabajo ?? '').padStart(6, '0') === String(sent.OT).padStart(6, '0') &&
             String(row.Patente ?? row.patente ?? '').trim().toUpperCase() === sent.patente);
-        }, async () => ({OT: datos.OT, patente: datos.patente}))) return;
+        }, async () => ({OT: datos.OT, patente: datos.patente}), patente)) return;
+
+        button.disabled = true;
 
         // Invalidar caché para que se actualice en el próximo uso
         localStorage.removeItem(CACHE_KEY);
@@ -389,7 +380,7 @@
         alert("Vehículo verificado en el historial.");
         
         // Limpiar formulario
-        setTimeout(() => {
+        setTimeout(async () => {
           document.getElementById('nombre').value = "";
           document.getElementById('telefono').value = "+56 9 ";
           document.getElementById('direccion').value = "";
@@ -399,10 +390,15 @@
           document.getElementById('autoCompleteMsg').textContent = "";
           
           // Obtener NUEVA OT para el próximo registro
-          obtenerSiguienteOT();
+          try {
+            await obtenerSiguienteOT();
+          } finally {
+            button.disabled = false;
+          }
         }, 500);
 
       } catch (error) {
+        button.disabled = false;
         Guardado.report(error);
       }
     }

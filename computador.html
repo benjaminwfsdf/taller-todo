@@ -107,8 +107,7 @@
     const msg          = document.getElementById('msg');
 
     if (!patente || !descripcion || !codigos) {
-      msg.className = 'status err';
-      msg.textContent = '⚠️ Completa patente, descripción y códigos.';
+      Guardado.report(new Error('Completa patente, descripción y códigos.'));
       return;
     }
 
@@ -117,33 +116,42 @@
       patente, descripcion, codigos, telefono, tipo
     });
 
-    async function matches() {
+    const operation = {patente, descripcion, codigos, telefono, tipo};
+
+    async function matches(data) {
       const rows = await TallerReads.jsonp(
-        `${API_URL}?funcion=buscarComputador&patente=${encodeURIComponent(patente)}`, 'cbBuscar'
+        `${API_URL}?funcion=buscarComputador&patente=${encodeURIComponent(data.patente)}`, 'cbBuscar'
       );
       const phone = value => String(value ?? '').replace(/\D/g, '');
-      return rows.filter(row => String(row['Patente'] ?? '').trim().toUpperCase() === patente
-        && String(row['Descripción Trabajo'] ?? '').trim() === descripcion
-        && String(row['Códigos de avería'] ?? '').trim() === codigos
-        && phone(row['Teléfono']) === phone(telefono)
-        && String(row['Tipo de Computadora'] ?? '').trim() === tipo).length;
+      return rows.filter(row => String(row['Patente'] ?? '').trim().toUpperCase() === data.patente
+        && String(row['Descripción Trabajo'] ?? '').trim() === data.descripcion
+        && String(row['Códigos de avería'] ?? '').trim() === data.codigos
+        && phone(row['Teléfono']) === phone(data.telefono)
+        && String(row['Tipo de Computadora'] ?? '').trim() === data.tipo).length;
     }
 
     try {
-      if (!await Guardado.send(() => fetch(API_URL, {
+      if (!await Guardado.send(signal => fetch(API_URL, {
+        signal,
         method: 'POST',
         mode: 'no-cors',
         headers: {'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
         body: payload
-      }), async baseline => Number.isInteger(baseline) && await matches() > baseline, matches)) return;
+      }), async (baseline, values) => {
+        const count = Number.isInteger(baseline) ? baseline : baseline?.count;
+        const sent = baseline?.operation || {
+          patente: values.patente?.trim().toUpperCase(),
+          descripcion: values.descripcion?.trim().toUpperCase(),
+          codigos: values.codigos?.trim().toUpperCase(),
+          telefono: values.telefono?.trim(),
+          tipo: values.tipo?.trim().toUpperCase()
+        };
+        return Number.isInteger(count) && sent.patente && await matches(sent) > count;
+      }, async () => ({count: await matches(operation), operation}), patente)) return;
 
-      msg.className = 'status ok';
       msg.textContent = 'Registro verificado en el historial.';
       ['patente','descripcion','codigos','telefono','tipo'].forEach(id => document.getElementById(id).value = '');
     } catch (err) {
-      console.error(err);
-      msg.className = 'status err';
-      msg.textContent = err.message;
       Guardado.report(err);
     }
   }
@@ -222,7 +230,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => Guardado.restore(
-  ['patente', 'descripcion', 'codigos', 'telefono', 'tipo'], document.querySelector('button[onclick^=guardarDatos]')
+  ['patente', 'descripcion', 'codigos', 'telefono', 'tipo'], document.querySelector('button[onclick^=guardarDatos]'), {status: document.getElementById('msg')}
 ));
 </script>
 </body>

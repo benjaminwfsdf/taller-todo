@@ -391,8 +391,8 @@
     }
 
     // ========== FUNCIONES ORIGINALES DEL TALLER ==========
-    async function leerTurnos() {
-      const response = await fetch(`${API_URL}?funcion=obtenerClientes`, {cache: 'no-store'});
+    async function leerTurnos(signal) {
+      const response = await fetch(`${API_URL}?funcion=obtenerClientes`, {cache: 'no-store', signal});
       if (!response.ok) throw new Error("No se pudo consultar la cola.");
       const rows = await response.json();
       if (!Array.isArray(rows)) throw new Error("La cola devolvió una respuesta inesperada.");
@@ -403,9 +403,9 @@
       return JSON.stringify([row.Patente, row.Modelo]);
     }
 
-    async function verificarTurno(before) {
+    async function verificarTurno(before, values, signal) {
       if (!before) return false;
-      const rows = await leerTurnos();
+      const rows = await leerTurnos(signal);
       if (before.kind === 'add') {
         const count = rows.filter(row => identidadTurno(row) === before.vehicle).length;
         return count > before.count;
@@ -426,12 +426,13 @@
         const vehicle = identidadTurno({Patente: patente, Modelo: modelo});
         const pending = Guardado.isPending();
         const ok = await Guardado.send(
-          () => fetch(`${API_URL}?funcion=agregarCliente&patente=${encodeURIComponent(patente)}&modelo=${encodeURIComponent(modelo)}`),
+          signal => fetch(`${API_URL}?funcion=agregarCliente&patente=${encodeURIComponent(patente)}&modelo=${encodeURIComponent(modelo)}`, {signal}),
           verificarTurno,
-          async () => ({
+          async signal => ({
             kind: 'add', vehicle,
-            count: (await leerTurnos()).filter(row => identidadTurno(row) === vehicle).length
-          })
+            count: (await leerTurnos(signal)).filter(row => identidadTurno(row) === vehicle).length
+          }),
+          'agregar:' + patente
         );
         if (!ok) return;
         notice.textContent = pending ? "Operación pendiente verificada." : "Cliente verificado en la cola.";
@@ -449,16 +450,16 @@
         return;
       }
       if (!confirm("¿Marcar como listo el vehículo que encabeza la cola?")) return;
-      const button = document.getElementById("cerrarTurno");
-      if (button.disabled) return;
-      button.disabled = true;
       try {
-        const before = await leerTurnos();
-        if (!before.length) throw new Error("La cola está vacía.");
         const ok = await Guardado.send(
-          () => fetch(`${API_URL}?funcion=eliminarPrimero`),
+          signal => fetch(`${API_URL}?funcion=eliminarPrimero`, {signal}),
           verificarTurno,
-          async () => ({kind: 'remove', expected: before.slice(1).map(identidadTurno)})
+          async signal => {
+            const before = await leerTurnos(signal);
+            if (!before.length) throw new Error("La cola está vacía.");
+            return {kind: 'remove', expected: before.slice(1).map(identidadTurno)};
+          },
+          'retirar-primero'
         );
         if (ok) {
           document.getElementById("confirmacion").textContent = "Avance de la cola verificado.";
@@ -466,13 +467,14 @@
         }
       } catch (error) {
         Guardado.report(error);
-      } finally {
-        button.disabled = false;
       }
     }
 
     document.addEventListener('DOMContentLoaded', () =>
-      Guardado.restore(['patente', 'modelo'], document.getElementById('registrarTurno'))
+      Guardado.restore(['patente', 'modelo'], document.getElementById('registrarTurno'), {
+        status: document.getElementById('confirmacion'),
+        related: [document.getElementById('cerrarTurno')]
+      })
     );
 
     // ========== FUNCIÓN CARGARTURNOS MODIFICADA (SISTEMA INTELIGENTE) ==========
