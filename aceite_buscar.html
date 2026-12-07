@@ -128,9 +128,18 @@ async function buscar(){
     return;
   }
 
-  const r = await apiGet({ action:"buscar_por_patente", patente });
   const box = document.getElementById("resultados");
   box.style.display = "block";
+  box.setAttribute("aria-live", "polite");
+  box.textContent = "Consultando…";
+  let r;
+  try {
+    r = await apiGet({ action:"buscar_por_patente", patente });
+    if (!Array.isArray(r)) throw new Error("Respuesta inesperada.");
+  } catch {
+    box.textContent = "No se pudo consultar el historial. Vuelve a intentarlo.";
+    return;
+  }
 
   if(!r || !r.length){
     box.innerHTML = "<div class='muted'>Sin resultados</div>";
@@ -162,12 +171,6 @@ async function buscar(){
 }
 
 
-function ver(id){
-  window.open(
-    `aceite_publico.html?id=${encodeURIComponent(id)}`,
-    "_blank"
-  );
-}
 
 function volver(){
   window.location.href = "checklist.html";

@@ -148,7 +148,7 @@
           </header>
 
           <section class="clock" aria-label="Hora y fecha">
-            <div class="time" id="hora">--:--<span class="sec">--</span></div>
+            <div class="time" id="hora"><span id="horaPrincipal">--:--</span><span class="sec" id="segundos">--</span></div>
             <div class="date" id="fecha">—</div>
           </section>
 
@@ -206,7 +206,9 @@ function tick(){
   const d=new Date();
   let h=d.getHours(), ampm="";
   if(hourFormat==="12"){ ampm = h>=12?"PM":"AM"; h = (h%12)||12; }
-  $("#hora").innerHTML = `${pad(h)}:${pad(d.getMinutes())}<span class="sec">${pad(d.getSeconds())}${ampm?(" "+ampm):""}</span>`;
+  const main = `${pad(h)}:${pad(d.getMinutes())}`;
+  if ($('#horaPrincipal').textContent !== main) $('#horaPrincipal').textContent = main;
+  $('#segundos').textContent = pad(d.getSeconds()) + (ampm ? ' ' + ampm : '');
   const dias=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
   const meses=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   $("#fecha").textContent = `${dias[d.getDay()]}, ${d.getDate()} de ${meses[d.getMonth()]}`;
@@ -235,7 +237,10 @@ function wxEmoji(code){
   return "🌤️";
 }
 
+let weatherPending = false;
 async function cargarClima(){
+  if (weatherPending || document.hidden) return;
+  weatherPending = true;
   $("#loc").textContent = "Lo Prado, Santiago";
   const url = "https://api.open-meteo.com/v1/forecast?latitude=-33.45&longitude=-70.72&current=temperature_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto";
   try{
@@ -253,6 +258,8 @@ async function cargarClima(){
   }catch{
     $("#stat").textContent="Clima no disponible";
     $("#dot").classList.remove("live");
+  } finally {
+    weatherPending = false;
   }
 }
 cargarClima();

@@ -107,9 +107,18 @@ async function buscar(){
 
   if(!patente){alert("Ingresa una patente");return;}
 
-  const r=await apiGet({action:"recordatorios_por_patente",patente});
-  const box=document.getElementById("resultados");
-  box.style.display="block";
+  const box = document.getElementById("resultados");
+  box.style.display = "block";
+  box.setAttribute("aria-live", "polite");
+  box.textContent = "Consultando…";
+  let r;
+  try {
+    r = await apiGet({action:"recordatorios_por_patente",patente});
+    if (!Array.isArray(r)) throw new Error("Respuesta inesperada.");
+  } catch {
+    box.textContent = "No se pudo consultar el historial. Vuelve a intentarlo.";
+    return;
+  }
 
   if(!r||!r.length){
     box.innerHTML="<div class='muted'>Sin registros</div>";
@@ -143,9 +152,6 @@ function whatsapp(tel,pat){
   window.open(`https://wa.me/${tel.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`,"_blank");
 }
 
-function ver(id){
-  window.open(`aceite_publico.html?id=${encodeURIComponent(id)}`,"_blank");
-}
 
 function volver(){
   location.href="checklist.html";
