@@ -182,3 +182,10 @@
     }
   }
 }
+
+@media screen {
+  .turns-monitor { overflow-x: clip; }
+  .turns-monitor .wrap { grid-template-columns: minmax(0, 1fr); }
+  .turns-monitor .panel { max-width: 100%; }
+  .turns-monitor .wx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

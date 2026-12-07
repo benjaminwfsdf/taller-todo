@@ -114,7 +114,7 @@ async function cerrarServicio(){
     const urlPublica =
       `${location.origin}/aceite_publico.html?id=${encodeURIComponent(id)}`;
 
-    sessionStorage.removeItem("taller:aceite:resume");
+    Aceite.finish(id);
     document.getElementById("link").textContent = urlPublica;
     document.getElementById("qrbox").style.display = "block";
     if (typeof QRious !== "function") return;
@@ -124,16 +124,16 @@ async function cerrarServicio(){
       size: 220
     });
 
-    document.getElementById("link").innerText = urlPublica;
-    document.getElementById("qrbox").style.display = "block";
 
 }
 
-function copiar(){
-  navigator.clipboard.writeText(
-    document.getElementById("link").innerText
-  );
-  alert("Link copiado");
+async function copiar(){
+  try {
+    await navigator.clipboard.writeText(document.getElementById("link").textContent);
+    Aceite.message("Enlace copiado.");
+  } catch {
+    Aceite.message("Selecciona el enlace y cópialo manualmente.");
+  }
 }
 Aceite.setup(document.getElementById("guardarAceite"), cerrarServicio);
 </script>

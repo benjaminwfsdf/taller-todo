@@ -186,5 +186,15 @@
     </div>
   </div>
 
+<script>
+  const resume = sessionStorage.getItem('taller:aceite:resume');
+  if (sessionStorage.getItem('aceite_id') && /^aceite_(paso[1-6]|cierre)\.html$/.test(resume || '')) {
+    const link = document.createElement('a');
+    link.href = resume;
+    link.className = 'btn';
+    link.textContent = 'Reanudar servicio abierto';
+    document.querySelector('.header').after(link);
+  }
+</script>
 </body>
 </html>

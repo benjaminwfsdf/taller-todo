@@ -41,15 +41,17 @@ window.Aceite = (() => {
     const key = 'taller:aceite:write:' + id + ':' + page + ':' + payload.action;
     const pending = session.getItem(key);
     if (pending === 'confirmed') return;
-    let before = pending ? JSON.parse(pending) : {};
+    const record = pending ? JSON.parse(pending) : {before: {}, fields: null};
     if (!pending && options.photos) {
       const previous = await detail(url, id);
       if (!previous || previous.ok === false) throw new Error('No se pudo consultar la evidencia anterior.');
-      before = Object.fromEntries(options.photos.map(field => [field, previous[field] || '']));
+      record.before = Object.fromEntries(options.photos.map(field => [field, previous[field] || '']));
     }
     if (!pending) {
       if (!navigator.onLine) throw new Error('Sin conexión. Conserva el formulario y vuelve cuando se restablezca.');
-      session.setItem(key, JSON.stringify(before));
+      record.fields = options.photos ? null : Object.entries(payload)
+        .filter(([name]) => name !== 'action' && name !== 'id_servicio');
+      session.setItem(key, JSON.stringify(record));
       try {
         const result = options.post
           ? await fetch(url, {method: 'POST', body: JSON.stringify(payload)})
@@ -65,9 +67,9 @@ window.Aceite = (() => {
     }
 
     const current = await detail(url, id).catch(() => null);
-    const fields = Object.entries(payload).filter(([key]) => key !== 'action' && key !== 'id_servicio');
+    const fields = record.fields;
     const verified = current && current.ok !== false && (options.photos
-      ? options.photos.every(field => current[field] && current[field] !== before[field])
+      ? options.photos.every(field => current[field] && current[field] !== record.before[field])
       : fields.length && fields.every(([field, value]) => {
         const actual = current[field] ?? '';
         const normalized = field === 'fecha_cierre' ? String(actual).slice(0, 10) : String(actual);
@@ -86,8 +88,18 @@ window.Aceite = (() => {
   function next(path) {
     session.setItem('taller:aceite:resume', path);
     const id = session.getItem('aceite_id');
+    session.removeItem('taller:aceite:draft:nuevo:' + page);
     if (id) session.removeItem('taller:aceite:draft:' + id + ':' + page);
     location.assign(path);
+  }
+
+  function finish(id) {
+    session.removeItem('taller:aceite:resume');
+    session.removeItem('aceite_id');
+    const owned = ['taller:aceite:write:' + id + ':', 'taller:aceite:draft:' + id + ':'];
+    for (const key of Object.keys(session)) {
+      if (owned.some(prefix => key.startsWith(prefix))) session.removeItem(key);
+    }
   }
 
   function encode(file) {
@@ -119,17 +131,22 @@ window.Aceite = (() => {
       label.append(progress);
       document.querySelector('h1, h2')?.after(label);
     }
-    if (step || page === 'aceite_cierre.html') {
-      if (!id) {
+    const inService = step || page === 'aceite_cierre.html';
+    const resume = session.getItem('taller:aceite:resume');
+    if (inService || page === 'aceite_nuevo.html') {
+      const missing = inService && !id;
+      if (missing || (resume && resume !== page)) {
         button.disabled = true;
-        message('No hay un servicio abierto en esta pestaña.');
+        message(missing ? 'No hay un servicio abierto en esta pestaña.'
+          : 'Continúa desde la etapa pendiente del servicio.');
         const back = document.createElement('a');
-        back.href = 'aceite_nuevo.html';
-        back.textContent = 'Abrir servicio';
+        back.href = !missing && /^aceite_(paso[1-6]|cierre)\.html$/.test(resume)
+          ? resume : 'aceite_nuevo.html';
+        back.textContent = missing ? 'Abrir servicio' : 'Reanudar servicio';
         status.after(back);
         return;
       }
-      const draftKey = 'taller:aceite:draft:' + id + ':' + page;
+      const draftKey = 'taller:aceite:draft:' + (inService ? id : 'nuevo') + ':' + page;
       const draft = JSON.parse(session.getItem(draftKey) || '{}');
       for (const field of document.querySelectorAll('input[id], textarea[id], select[id]')) {
         if (field.type === 'file') {
@@ -156,5 +173,5 @@ window.Aceite = (() => {
     }
   }
 
-  return {setup, save, hasWrite, next, encode, message};
+  return {setup, save, hasWrite, next, finish, encode, message};
 })();
