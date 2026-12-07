@@ -324,6 +324,32 @@
     color: #17191c;
   }
   .report-editor #paper .titulo { background: var(--brand); }
+  /* Editor de informes: datos compactos y más espacio para recomendaciones. */
+  .report-editor #paper .form-grid {
+    margin-bottom: 10px;
+  }
+  .report-editor #paper .form-grid td {
+    padding: 3px 5px;
+  }
+  .report-editor #paper .form-grid input[type="text"] {
+    min-block-size: 32px;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+  .report-editor #paper .form-grid :is(#patente, #ano, #km) {
+    max-inline-size: 12rem;
+  }
+  .report-editor #paper #recomendaciones {
+    min-height: 144px;
+    resize: vertical;
+  }
+  @media (pointer: coarse) {
+    .report-editor #paper .form-grid input[type="text"] {
+      min-block-size: 44px;
+      font-size: 16px;
+    }
+  }
+
   body.report-download > #informe {
     inline-size: min(21cm, calc(100% - 1rem));
     margin: 1rem auto 2rem;
