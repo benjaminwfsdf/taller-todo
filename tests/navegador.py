@@ -1,6 +1,12 @@
 """Pruebas de navegador contra un servidor estático local con API simuladas."""
+import hashlib
 import os
+import random
+import re
+import struct
+import zlib
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -9,10 +15,34 @@ from playwright.sync_api import expect, sync_playwright
 BASE = "http://127.0.0.1:3000"
 WIDTHS = [360, 390, 768, 1366, 1920, 3840]
 HTML = sorted(path.name for path in Path(".").glob("*.html"))
-PHOTO = bytes.fromhex(
-    "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
-    "0000000b49444154789c636000020000050001a5f645400000000049454e44ae426082"
-)
+QR_FILES = {
+    "qrious-4.0.2.min.js": "db99dcaf40a926181bce4522477c2efc5924f6c4b29111b6a97faea477c9528b",
+    "jsqr-1.4.0.js": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+}
+qr_directory = os.environ.get("TALLER_QR_FIXTURES")
+qr_sources = {}
+if qr_directory:
+    for name, digest in QR_FILES.items():
+        source = (Path(qr_directory) / name).read_bytes()
+        assert hashlib.sha256(source).hexdigest() == digest, name
+        qr_sources[name] = source
+
+
+def photo(width, height):
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", zlib.crc32(kind + data)))
+
+    random_bytes = random.Random(52).randbytes
+    raster = b"".join(b"\x00" + random_bytes(width * 3) for _ in range(height))
+    return (b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raster))
+            + chunk(b"IEND", b""))
+
+
+PHOTO = photo(2, 2)
+LARGE_PHOTO = photo(2400, 1200)
 
 
 def smoke(browser):
@@ -44,6 +74,8 @@ def baseline(route):
     url = route.request.url
     if url.startswith(BASE):
         return route.continue_()
+    if url == "https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js" and qr_sources:
+        return route.fulfill(content_type="application/javascript", body=qr_sources["qrious-4.0.2.min.js"])
     if "script.google.com" in url:
         return route.fulfill(json=[] if "obtenerClientes" in url else {})
     if "open-meteo.com" in url:
@@ -56,13 +88,92 @@ def baseline(route):
     return route.abort()
 
 
+def direct_access(browser):
+    context = browser.new_context(service_workers="block")
+    context.route("**/*", baseline)
+    page = context.new_page()
+    page.add_init_script("""(() => {
+        for (const store of [localStorage, sessionStorage]) {
+            for (const key of ['ga_auth_until', 'acceso_computadores', 'auth_until_ts']) {
+                store.setItem(key, 'obsolete-fixture');
+            }
+            store.setItem('taller:test-unrelated', 'keep');
+        }
+    })();""")
+    for path, control in (
+        ("gestion_autos.html", "a[href='agregar.html']"),
+        ("dpf_off.html", "a[href='buscar_dpf.html']"),
+        ("informes.html", "#paper #patente"),
+    ):
+        page.goto(f"{BASE}/{path}")
+        expect(page.locator(control).first).to_be_visible()
+        expect(page.locator("input[type=password], #auth-overlay, #lockForm")).to_have_count(0)
+        assert not page.locator("body").evaluate("body => body.classList.contains('locked')")
+        assert page.evaluate("""() => [localStorage, sessionStorage].every(store =>
+            ['ga_auth_until', 'acceso_computadores', 'auth_until_ts'].every(key =>
+                store.getItem(key) === null) && store.getItem('taller:test-unrelated') === 'keep'
+        )""")
+        if path == "informes.html":
+            page.locator(control).fill("TEST21")
+            expect(page.locator(control)).to_have_value("TEST21")
+    context.close()
+    print("Acceso directo a Gestión, DPF e Informes: correcto")
+
+
+def automotive_clock(browser):
+    context = browser.new_context(
+        service_workers="block", timezone_id="America/Santiago", reduced_motion="reduce"
+    )
+    context.route("**/*", baseline)
+    page = context.new_page()
+    page.clock.install(time=datetime.fromisoformat("2026-12-07T13:27:00-03:00"))
+    page.clock.pause_at(datetime.fromisoformat("2026-12-07T13:27:59-03:00"))
+    page.goto(BASE + "/panel_clientes.html")
+    expect(page.locator("#horaPrincipal")).to_have_text("13:27")
+    expect(page.locator("#segundos")).to_have_text("59")
+    expect(page.locator("#meridiano")).to_be_hidden()
+    expect(page.locator("#tActual")).to_have_text("18")
+    expect(page.locator("#fecha")).to_contain_text("diciembre")
+    car = page.locator(".clock-car img")
+    expect(car).to_have_count(1)
+    assert car.evaluate("img => img.complete && img.naturalWidth > 0")
+    page.clock.run_for(1000)
+    expect(page.locator("#horaPrincipal")).to_have_text("13:28")
+    expect(page.locator("#segundos")).to_have_text("00")
+    expect(page.locator("#hora")).to_have_attribute("datetime", "13:28:00")
+    page.locator("#formatoHora").click()
+    expect(page.locator("#horaPrincipal")).to_have_text("01:28")
+    expect(page.locator("#meridiano")).to_have_text("PM")
+    page.reload()
+    expect(page.locator("#formatoHora")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#horaPrincipal")).to_have_text("01:28")
+    page.locator("#formatoHora").click()
+    expect(page.locator("#horaPrincipal")).to_have_text("13:28")
+    context.close()
+    print("Reloj: SVG local, cambio de minuto, segundos, preferencias 12/24 h, fecha y clima correctos")
+
+
+def check_qr(page):
+    if not qr_sources:
+        print("Decodificación QR omitida: define TALLER_QR_FIXTURES para ejecutarla")
+        return
+    expect(page.locator("#qr")).to_be_visible()
+    page.add_script_tag(content=qr_sources["jsqr-1.4.0.js"].decode())
+    decoded = page.locator("#qr").evaluate("""canvas => {
+        const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        return jsQR(pixels.data, pixels.width, pixels.height)?.data;
+    }""")
+    assert decoded == BASE + "/aceite_publico.html?id=TEST", decoded
+
+
 def functionality(browser):
     context = browser.new_context(service_workers="block", reduced_motion="reduce")
     calls = Counter()
     queue = [{"Patente": "SIM001", "Modelo": "<b>Modelo</b>"},
              {"Patente": "SIM002", "Modelo": "Segundo"}]
     service = {"patente": "SIM001"}
-    state = {"queue_failed": False, "photos_confirmed": False, "hold_delete": False}
+    upload = {}
+    state = {"queue_failed": False, "photos_confirmed": False, "hold_delete": False, "detail_failed": False}
 
     def mock(route):
         request = route.request
@@ -79,6 +190,7 @@ def functionality(browser):
                 if oil_action.startswith("subir_"):
                     calls[oil_action] += 1
                     assert payload["id_servicio"] == "TEST"
+                    upload[oil_action] = payload
                 if oil_action == "actualizar_servicio":
                     return route.fulfill(json={"ok": True})
             return route.abort("failed")
@@ -96,11 +208,16 @@ def functionality(browser):
             calls[action] += 1
             return route.fulfill(status=503, json={}) if state["queue_failed"] else route.fulfill(json=queue)
         if action == "obtener_servicio":
+            if state["detail_failed"]:
+                return route.fulfill(status=503, json={})
             if state["photos_confirmed"]:
                 service.update(p2_foto_aceite_url="https://example.com/aceite",
                                p2_foto_filtro_url="https://example.com/filtro")
             return route.fulfill(json=service)
         if action == "actualizar_servicio":
+            if params.get("estado") == ["cerrado"]:
+                calls["close"] += 1
+                service["estado"] = "cerrado"
             return route.fulfill(json={"ok": True})
         if action == "buscar_por_patente":
             return route.fulfill(json=[{"fecha": "2026-11-01", "km": "10000", "proximo_servicio_km": "15000"}])
@@ -184,12 +301,40 @@ def functionality(browser):
     expect(page).to_have_url(BASE + "/aceite_paso2.html")
     page.locator("#guardarAceite").click()
     expect(page.locator(".app-status")).to_contain_text("ambas fotos")
-    for selector in ("#fotoAceite", "#fotoFiltro"):
-        page.locator(selector).set_input_files({"name": "evidencia.png", "mimeType": "image/png", "buffer": PHOTO})
-    expect(page.locator(".evidence-preview").first).to_be_visible()
+    page.locator("#fotoAceite").set_input_files({
+        "name": "invalida.png", "mimeType": "image/png", "buffer": b"imagen invalida"
+    })
+    page.locator("#fotoFiltro").set_input_files({
+        "name": "evidencia.png", "mimeType": "image/png", "buffer": PHOTO
+    })
     page.locator("#guardarAceite").click()
-    expect(page.locator(".app-status")).to_contain_text("Confirmación pendiente")
-    page.reload()
+    expect(page.locator("#aceite-estado[data-state=error]")).to_be_visible()
+    assert calls["subir_fotos"] == 0
+    page.locator("#fotoAceite").set_input_files({
+        "name": "evidencia.png", "mimeType": "image/png", "buffer": LARGE_PHOTO
+    })
+    expect(page.locator(".evidence-preview").first).to_be_visible()
+    state["detail_failed"] = True
+    page.locator("#guardarAceite").click()
+    expect(page.locator("#aceite-estado[data-state=error]")).to_be_visible()
+    assert calls["subir_fotos"] == 0
+    state["detail_failed"] = False
+    page.locator("#guardarAceite").click()
+    expect(page.locator("#aceite-estado")).to_contain_text("Confirmación pendiente")
+    encoded = upload["subir_fotos"]["foto_aceite"]
+    assert len(encoded) < len(LARGE_PHOTO)
+    assert set(upload["subir_fotos"]) == {"action", "id_servicio", "foto_aceite", "foto_filtro"}
+    image_size = page.evaluate("""async encoded => {
+        const image = new Image();
+        image.src = 'data:image/jpeg;base64,' + encoded;
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+    }""", encoded)
+    assert image_size == [1600, 800], image_size
+    page.get_by_role("link", name="Pausar verificación").click()
+    expect(page).to_have_url(BASE + "/checklist.html")
+    page.get_by_role("link", name="Reanudar servicio abierto").click()
+    expect(page).to_have_url(BASE + "/aceite_paso2.html")
     page.locator("#guardarAceite").click()
     expect(page.locator(".app-status")).to_contain_text("Confirmación pendiente")
     assert calls["subir_fotos"] == 1, calls
@@ -232,14 +377,45 @@ def functionality(browser):
     page.locator("#kmprox").fill("15000")
     page.locator("#guardarAceite").click()
     expect(page.locator("#link")).to_contain_text("aceite_publico.html?id=TEST")
+    check_qr(page)
+    expect(page.locator("#guardarAceite")).to_be_disabled()
+    page.reload()
+    expect(page.locator("#link")).to_contain_text("aceite_publico.html?id=TEST")
+    expect(page.locator("#guardarAceite")).to_be_disabled()
+    context.grant_permissions(["clipboard-read", "clipboard-write"])
+    copy = page.get_by_role("button", name=re.compile("copiar", re.IGNORECASE))
+    copy.click()
+    copy.click()
+    assert page.evaluate("navigator.clipboard.readText()") == BASE + "/aceite_publico.html?id=TEST"
+    assert calls["close"] == 1
+    page.evaluate("sessionStorage.setItem('aceite_id', 'TEST')")
+    page.reload()
+    page.locator("#kmprox").fill("15000")
+    page.locator("#guardarAceite").click()
+    expect(page.locator("#link")).to_contain_text("aceite_publico.html?id=TEST")
+    assert calls["close"] == 1
 
     page.goto(BASE + "/estado.html")
     page.locator("#patente").fill("SIM001")
+    context.set_offline(True)
+    before = calls["POST"]
+    page.locator("#btnGuardar").click()
+    expect(page.locator(".app-status[data-save-state=failed]")).to_be_visible()
+    assert calls["POST"] == before
+    expect(page.locator("#patente")).to_have_value("SIM001")
+    context.set_offline(False)
     page.locator("#btnGuardar").click()
     expect(page.locator("#mensaje")).to_contain_text("Confirmación pendiente")
     page.reload()
     expect(page.locator("#patente")).to_have_value("SIM001")
     post_count = calls["POST"]
+    page.locator("#btnGuardar").click()
+    expect(page.locator("#mensaje")).to_contain_text("Confirmación pendiente")
+    assert calls["POST"] == post_count, calls
+    page.locator("[data-cancel-save]").click()
+    expect(page.locator(".app-status[data-save-state='cancelled']")).to_be_visible()
+    expect(page.locator("#patente")).to_have_value("SIM001")
+    page.reload()
     page.locator("#btnGuardar").click()
     expect(page.locator("#mensaje")).to_contain_text("Confirmación pendiente")
     assert calls["POST"] == post_count, calls
@@ -251,10 +427,14 @@ def pwa(browser):
     context = browser.new_context()
     context.route("**/*", baseline)
     page = context.new_page()
+    page.route(BASE + "/prueba-cache", lambda route: route.fulfill(content_type="text/html", body="<title>Caché previa</title>"))
+    page.goto(BASE + "/prueba-cache")
+    page.evaluate("async () => { await caches.open('taller-cache-v2.1'); await caches.open('otra-aplicacion'); }")
     page.goto(BASE + "/index.html")
     page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=25000)
     names = page.evaluate("caches.keys()")
-    assert [name for name in names if name.startswith("taller-cache-")] == ["taller-cache-v2.1"]
+    assert [name for name in names if name.startswith("taller-cache-")] == ["taller-cache-v2.2"]
+    assert "otra-aplicacion" in names
     context.set_offline(True)
     page.goto(BASE + "/index.html")
     expect(page.locator("#main-menu")).to_be_visible()
@@ -268,6 +448,8 @@ with sync_playwright() as playwright:
     executable = os.environ.get("CHROMIUM", "/usr/bin/chromium")
     browser = playwright.chromium.launch(executable_path=executable, args=["--no-sandbox"])
     smoke(browser)
+    direct_access(browser)
+    automotive_clock(browser)
     functionality(browser)
     pwa(browser)
     browser.close()

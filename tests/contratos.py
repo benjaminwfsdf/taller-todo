@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 GAS = r"https://script\.google\.com/macros/s/[\w-]+/exec"
 BASE = "eadcbceb2613ca67fe0233d8b3aa295a80f49ed1"
+PREVIOUS_STAGE = "d38a000814ddd642a7aa8b614107dd42c56b0eb3"
 root = Path(".")
 
 
@@ -41,6 +42,10 @@ for file in pages:
     if file in original_paths:
         original = git("show", f"{BASE}:{file}")
         assert set(re.findall(GAS, original)) == set(re.findall(GAS, source)), file
+    previous = git("show", f"{PREVIOUS_STAGE}:{file}")
+    assert set(re.findall(GAS, previous)) == set(re.findall(GAS, source)), file
+    assert not re.search(r"""type\s*=\s*['"]password['"]|PasswordCredential|PASS_HASH|CLAVE_HASH""",
+                         source, re.IGNORECASE), file
     Links(file).feed(source)
 
 # Los archivos de integración se comprueban por igualdad con Git.
@@ -50,7 +55,10 @@ for file in ("informes.html", "informe_dl.html"):
         return [css for css in re.findall(r"<style>(.*?)</style>", source, re.DOTALL)
                 if "@media print" in css.lower()]
 
-    assert print_rules(git("show", f"{BASE}:{file}")) == print_rules(Path(file).read_text()), file
+    original = git("show", f"{BASE}:{file}")
+    if file == "informes.html":
+        original = original.replace("      #auth-overlay { display: none !important; }\n", "")
+    assert print_rules(original) == print_rules(Path(file).read_text()), file
 html_sources = {path: path.read_text() for path in pages}
 manifest = json.loads(Path("manifest.json").read_text())
 for item in manifest["icons"] + [{"src": manifest["start_url"]}] + [

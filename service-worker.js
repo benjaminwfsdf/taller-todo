@@ -1,4 +1,4 @@
-const CACHE = 'taller-cache-v2.1';
+const CACHE = 'taller-cache-v2.2';
 const SHELL = [
   '/index.html', '/offline.html', '/manifest.json', '/css/styles.css',
   '/js/pwa.js', '/js/ui.js', '/js/menu.js', '/icons/icon-192.png', '/icons/icon-512.png'
