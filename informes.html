@@ -563,7 +563,6 @@
       background: #555;
     }
   </style>
-<script src="js/guardado.js" defer></script>
 <script src="/js/ui.js" defer></script>
 <script src="/js/seguridad.js"></script>
 </head>
@@ -1493,7 +1492,7 @@
       const tieneDatosDiagnostico = datos.codigo.trim() || datos.detalle.trim() || 
                                    datos.posibles_causas.trim() || datos.recomendaciones.trim();
       
-      if(!Guardado.isPending() && !tieneDatosDiagnostico && !datos.valor_final.trim()){
+      if(!tieneDatosDiagnostico && !datos.valor_final.trim()){
         if(!confirm("No hay datos de diagnóstico. ¿Continuar?")){
           return;
         }
@@ -1507,62 +1506,37 @@
       botonGuardar.disabled = true;
       
       try{
-        let confirmedOT = datos.OT;
         const formData = new URLSearchParams();
         for (const key in datos) {
           formData.append(key, datos[key]);
         }
-        
-        // Guardar en Google Sheets
-        if (!await Guardado.send(signal => fetch(API_URL, {
-          signal,
+
+        // Mantener el flujo directo original, sin un paso adicional de verificación.
+        // Una respuesta opaca no acredita que Google Sheets haya persistido el informe.
+        const response = await fetch(API_URL, {
           method: "POST",
           mode: 'no-cors',
-          headers: { 
+          headers: {
             "Content-Type": "application/x-www-form-urlencoded"
           },
           body: formData.toString()
-        }), async (sent, values, signal) => {
-          confirmedOT = sent.OT;
-          const timestamp = Date.now();
-          const response = await fetch(`${API_URL}?action=buscarPorPatente&patente=${encodeURIComponent(sent.patente)}&t=${timestamp}`, {cache: "no-store", signal});
-          if (!response.ok) return false;
-          const result = await response.json();
-          const rows = Array.isArray(result) ? result : result.registros;
-          const fields = {
-            codigo: 'Codigo', detalle: 'Detalle', marca: 'Marca', modelo: 'Modelo',
-            ano: 'Ano', km: 'Kilometraje', motor: 'Motor', valor_area: 'Valor_Area',
-            posibles_causas: 'Posibles_Causas', recomendaciones: 'Recomendaciones',
-            valor_final: 'Valor_Final'
-          };
-          return Array.isArray(rows) && rows.some(row =>
-            row.Fuente === 'DatosInforme' &&
-            String(row.OT ?? row.ot ?? '').padStart(6, '0') === String(sent.OT).padStart(6, '0') &&
-            Object.entries(fields).every(([key, column]) =>
-              String(row[column] ?? row[key] ?? '').trim() === sent[key]));
-        }, async () => datos, datos.patente)) return;
-        
-        botonGuardar.disabled = true;
+        });
+        if (response.type !== 'opaque' && !response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
 
-        // 🔥 NOTIFICAR A OTRAS PESTAÑAS QUE SE GUARDÓ
         notificarGuardadoCompletado(datos.patente);
-        
-        // Mostrar confirmación
-        const confirmado = confirmedOT === datos.OT && confirm(
-          `✅ Informe guardado\n\n` +
-          `OT: ${datos.OT}\n` +
-          `Patente: ${datos.patente}\n` +
-          `¿Imprimir ahora?`
+
+        const confirmado = confirm(
+          "Informe enviado\n\n" +
+          "OT: " + datos.OT + "\n" +
+          "Patente: " + datos.patente + "\n\n" +
+          "¿Imprimir ahora?"
         );
-        
         if (confirmado) {
           setTimeout(() => {
             window.print();
           }, 500);
-        }
-        
-        if (confirmedOT !== datos.OT) {
-          mostrarMensajeExito("Informe verificado. Consulta la OT " + confirmedOT + " en el historial.");
         }
 
         // Preparar la próxima OT cuando termine la acción de impresión.
@@ -1574,12 +1548,12 @@
         mostrarMensajeExito("✅ Nueva OT lista");
         
       }catch(error){
-        Guardado.report(error);
-        
+        console.error("Error guardando:", error);
+
         const opcion = confirm(
-          error.message + "\n\n" +
+          "No se pudo completar el envío.\n\n" +
           "¿Imprimir de todos modos?\n\n" +
-          "Cancelar: conserva el formulario para verificar el guardado."
+          "Cancelar: mantiene los datos. Consulta el historial antes de repetir el envío."
         );
         
         if(opcion){
@@ -2104,10 +2078,5 @@
       }
     }
   </script>
-<script>
-document.addEventListener('DOMContentLoaded', () => Guardado.restore(
-  ['codigo_area', 'detalle_area', 'patente', 'marca', 'modelo', 'ano', 'km', 'motor', 'valor_area', 'causas', 'recomendaciones', 'valor_final'], document.querySelector('.boton-imprimir')
-));
-</script>
 </body>
 </html>
