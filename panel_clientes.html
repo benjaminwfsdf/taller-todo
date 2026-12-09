@@ -216,6 +216,10 @@
   #music-personal .music-options-content .btn { justify-self:start; }
   #music-personal .music-actions #music-toggle { flex:0 1 auto; min-width:112px; }
   #music-personal .music-status:empty { display:none; }
+  #music-diagnostics-log {
+    display:block; width:100%; box-sizing:border-box; margin-top:8px; padding:8px;
+    background:#0c0c0e; color:#fff; font:clamp(.9rem, 1.1vw, 1.4rem) monospace;
+  }
 
 </style>
 <link rel="stylesheet" href="/css/styles.css">
@@ -302,6 +306,16 @@
                   <a href="https://open.spotify.com/collection/playlists" target="_blank" rel="noopener noreferrer" class="btn btn-sec">Mis playlists en Spotify</a>
                 </div>
                 <button class="btn btn-sec" type="button" id="music-exit">Desconectar Spotify</button>
+                <details id="music-diagnostics">
+                  <summary>Diagnóstico de Spotify</summary>
+                  <p class="music-status">Abre el diagnóstico antes de pulsar Escuchar en este dispositivo. Marca el momento en que se corte el audio.</p>
+                  <div class="music-actions">
+                    <button class="btn btn-sec" type="button" id="music-mark">Marcar corte de audio</button>
+                    <button class="btn btn-sec" type="button" id="music-copy">Copiar registro</button>
+                  </div>
+                  <p id="music-copy-status" class="music-status" role="status"></p>
+                  <textarea id="music-diagnostics-log" rows="8" readonly aria-label="Registro de diagnóstico de Spotify"></textarea>
+                </details>
               </div>
             </details>
           </aside>
@@ -491,7 +505,7 @@ function cardFor(vehicle, index, occurrences) {
 
 function updateQueue(list) {
   const snapshot = JSON.stringify(list);
-  if (snapshot === previous) return;
+  if (snapshot === previous) return false;
   previous = snapshot;
   const occurrences = new Map();
   const entries = list.map((vehicle, index) => cardFor(vehicle, index, occurrences));
@@ -513,12 +527,15 @@ function updateQueue(list) {
     if (next.children[index] !== node) next.insertBefore(node, next.children[index] || null);
   });
   $('#totalPendientes').textContent = 'Autos en espera: ' + Math.max(0, list.length - 1);
+  return true;
 }
 
 async function actualizarVista() {
   clearTimeout(pollTimer);
   if (requestActive || document.hidden) return;
   requestActive = true;
+  const started = performance.now();
+  let outcome = 'error', renderMs = null;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
@@ -528,10 +545,13 @@ async function actualizarVista() {
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const rows = await response.json();
     if (!Array.isArray(rows)) throw new Error('Respuesta inesperada');
-    updateQueue(rows.map(row => ({
+    const renderStarted = performance.now();
+    const changed = updateQueue(rows.map(row => ({
       patente: String(row?.Patente || '—'),
       modelo: String(row?.Modelo || '—')
     })));
+    renderMs = Math.round(performance.now() - renderStarted);
+    outcome = changed ? 'actualizada' : 'sin cambios';
     failures = 0;
     $('#turnosConexion').textContent = '';
   } catch {
@@ -542,6 +562,11 @@ async function actualizarVista() {
   } finally {
     clearTimeout(timeout);
     requestActive = false;
+    if ($('#music-diagnostics').open) {
+      document.dispatchEvent(new CustomEvent('taller:queue-poll', {
+        detail: { outcome, elapsedMs: Math.round(performance.now() - started), renderMs }
+      }));
+    }
     if (!document.hidden) pollTimer = setTimeout(actualizarVista, Math.min(60000, 3000 * 2 ** failures));
   }
 }
@@ -578,6 +603,133 @@ $("#btnRefresh").addEventListener("click", cargarClima);
   let tokens = null, refresh = null, timer, poll = null, player = null, sdk = null, stopped = false;
   let playing = false, canControl = false, action = false, browserDevice = '', retryAt = 0;
   const msg = text => el('music-status').textContent = text;
+  const diagnostics = el('music-diagnostics');
+  const logBox = el('music-diagnostics-log');
+  const logLines = [];
+  let diagnosticTimer = null, diagnosticSession = 0, sampling = false;
+  const enabled = () => diagnostics.open && !stopped;
+  const safeNumber = value => Number.isFinite(value) ? value : null;
+  const safeBoolean = value => typeof value === 'boolean' ? value : null;
+
+  function renderLog() {
+    logBox.value = logLines.join('\n');
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  function record(event, fields = {}) {
+    if (!enabled()) return;
+    logLines.push(new Date().toISOString() + ' ' + event + ' ' + JSON.stringify(fields));
+    if (logLines.length > 600) logLines.shift();
+    if (document.activeElement !== logBox) renderLog();
+  }
+
+  // SDK messages may contain arbitrary data. Preserve only known diagnostic words.
+  const errorWords = new Set(('a an and are audio authentication authorization account autoplay browser cannot cdm connect connection could decode decoder decoding denied device drm eme encrypted error expired failed failure for found initialization initialize invalid is key license load media network no not of on playback player premium rejected request required restricted sdk secure spotify stream streaming support supported the this timed timeout to token unavailable unsupported user valid was widevine with').split(' '));
+  function sdkErrorMessage(message) {
+    if (typeof message !== 'string') return null;
+    return message.slice(0, 1024)
+      .replace(/\b(?:https?|wss?):\/\/\S+|\bbearer\s+\S+/gi, '[redactado]')
+      .split(/\s+/)
+      .map(word => {
+        const normalized = word.toLowerCase().replace(/[.,:;!?]+$/, '');
+        return errorWords.has(normalized) ? normalized : '[redactado]';
+      })
+      .join(' ').replace(/(?:\[redactado\] ){1,}\[redactado\]/g, '[redactado]');
+  }
+
+  function recordSdkState(event, state) {
+    record(event, state ? {
+      positionMs: safeNumber(state.position), durationMs: safeNumber(state.duration),
+      paused: safeBoolean(state.paused), loading: safeBoolean(state.loading)
+    } : {state: 'sin estado local'});
+  }
+
+  function recordApiState(data) {
+    if (!enabled()) return;
+    const device = data?.device;
+    record('web_api:estado', {
+      positionMs: safeNumber(data?.progress_ms), playing: safeBoolean(data?.is_playing),
+      volumePercent: safeNumber(device?.volume_percent),
+      active: safeBoolean(device?.is_active),
+      device: !device ? 'sin dispositivo' : !browserDevice || !device.id ? 'sin comparación'
+        : device.id === browserDevice ? 'este navegador' : 'otro dispositivo'
+    });
+  }
+
+  async function samplePlayer() {
+    const current = player;
+    if (!enabled() || document.hidden || !current || sampling) return;
+    const session = diagnosticSession;
+    const isCurrent = () => session === diagnosticSession && current === player;
+    sampling = true;
+    try {
+      await Promise.all([
+        Promise.resolve().then(() => current.getCurrentState()).then(state => {
+          if (isCurrent()) recordSdkState('sdk:muestra', state);
+        }).catch(() => { if (isCurrent()) record('sdk:getCurrentState falló'); }),
+        Promise.resolve().then(() => current.getVolume()).then(volume => {
+          if (isCurrent()) record('sdk:volumen', {volumePercent: Number.isFinite(volume) ? Math.round(volume * 100) : null});
+        }).catch(() => { if (isCurrent()) record('sdk:getVolume falló'); })
+      ]);
+    } finally {
+      sampling = false;
+    }
+  }
+
+  async function probeDrm(session) {
+    const eme = typeof navigator.requestMediaKeySystemAccess === 'function';
+    record('navegador:EME', {secureContext: window.isSecureContext === true, eme});
+    if (!eme) return;
+    const contentTypes = ['audio/mp4; codecs="mp4a.40.2"', 'audio/webm; codecs="opus"'];
+    await Promise.all(contentTypes.map(async contentType => {
+      let result = 'aceptado';
+      try {
+        await navigator.requestMediaKeySystemAccess('com.widevine.alpha', [{
+          initDataTypes: [contentType.includes('mp4') ? 'cenc' : 'webm'],
+          audioCapabilities: [{contentType}],
+          sessionTypes: ['temporary']
+        }]);
+      } catch (error) {
+        result = ['NotSupportedError', 'SecurityError', 'TypeError'].includes(error?.name)
+          ? error.name : 'error';
+      }
+      if (session === diagnosticSession) record('navegador:Widevine', {contentType, result});
+    }));
+  }
+
+  diagnostics.addEventListener('toggle', () => {
+    clearInterval(diagnosticTimer);
+    diagnosticSession++;
+    if (!enabled()) return;
+    record('diagnóstico:inicio', {sdkCreado: !!player, sdkListo: !!browserDevice});
+    probeDrm(diagnosticSession);
+    samplePlayer();
+    diagnosticTimer = setInterval(samplePlayer, 2000);
+  });
+  document.addEventListener('taller:queue-poll', ({detail}) => {
+    if (!enabled() || !detail) return;
+    record('turnos:consulta', {
+      outcome: ['actualizada', 'sin cambios', 'error'].includes(detail.outcome) ? detail.outcome : null,
+      elapsedMs: safeNumber(detail.elapsedMs), renderMs: safeNumber(detail.renderMs)
+    });
+  });
+  el('music-mark').addEventListener('click', () => {
+    record('audio:corte marcado en la TV');
+    samplePlayer();
+  });
+  el('music-copy').addEventListener('click', async () => {
+    const status = el('music-copy-status');
+    try {
+      await navigator.clipboard.writeText(logLines.join('\n'));
+      status.textContent = 'Registro copiado.';
+    } catch {
+      renderLog();
+      logBox.focus();
+      logBox.select();
+      status.textContent = 'Registro seleccionado. Usa la opción Copiar del navegador o del teclado.';
+    }
+  });
+  logBox.addEventListener('blur', renderLog);
   const b64 = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
   const random = () => b64(crypto.getRandomValues(new Uint8Array(48)));
   const get = name => sessionStorage.getItem(key + name);
@@ -624,6 +776,7 @@ $("#btnRefresh").addEventListener("click", cargarClima);
     if (Date.now()<retryAt) throw new Error('Spotify limitó las consultas temporalmente.');
     const token=await access();
     const response=await fetch(url,{...options,headers:{...options.headers,Authorization:'Bearer '+token},cache:'no-store'});
+    if (url === api) record('web_api:respuesta', {status: response.status});
     if(response.status===401 && retry){await access(true);return request(url,options,false);}
     if(response.status===429){retryAt=Date.now()+Math.max(15,Number(response.headers.get('Retry-After'))||30)*1000;throw new Error('Spotify limitó las consultas temporalmente.');}
     if(!response.ok) throw new Error(response.status===404?'Abre Spotify y selecciona un dispositivo activo.':'Spotify respondió con error '+response.status+'.');
@@ -684,9 +837,13 @@ $("#btnRefresh").addEventListener("click", cargarClima);
         const response=await request(api);
         if(stopped) return;
         const data=response.status===204?null:await response.json();
-        if(!stopped)renderState(data);
+        if(!stopped){
+          recordApiState(data);
+          renderState(data);
+        }
       } catch(e) {
         if(stopped)return;
+        record('web_api:consulta falló');
         noTrack();msg(e.message);
         showConnection();
       } finally {
@@ -732,28 +889,46 @@ $("#btnRefresh").addEventListener("click", cargarClima);
     try{
       if(!player){
         msg('Preparando el dispositivo de reproducción personal…');
+        record('sdk:cargando');
         await loadPlayer();
         if(stopped)return;
+        record('sdk:creando reproductor', {volumePercent: 35});
         player=new window.Spotify.Player({name:'Taller Todo - sesión personal',getOAuthToken:cb=>{access().then(cb).catch(e=>msg(e.message));},volume:0.35});
         player.addListener('ready',({device_id})=>{
           browserDevice=device_id;
+          record('sdk:ready');
           msg('Selecciona «Taller Todo - sesión personal» en dispositivos de tu app Spotify, y elige tu playlist.');
         });
-        player.addListener('not_ready',()=>{browserDevice='';msg('El dispositivo del navegador se desconectó.');});
+        player.addListener('not_ready',()=>{browserDevice='';record('sdk:not_ready');msg('El dispositivo del navegador se desconectó.');});
         for(const event of ['initialization_error','authentication_error','account_error','playback_error','autoplay_failed']){
-          player.addListener(event,()=>msg('El navegador no pudo reproducir. Abre Spotify o vuelve a pulsar Escuchar aquí.'));
+          player.addListener(event, payload => {
+            if (enabled()) record('sdk:' + event, {message: sdkErrorMessage(payload?.message)});
+            msg('El navegador no pudo reproducir. Abre Spotify o vuelve a pulsar Escuchar aquí.');
+          });
         }
-        player.addListener('player_state_changed',()=>update());
-        if(!await player.connect())throw new Error('No se pudo conectar el reproductor.');
+        player.addListener('player_state_changed', state => {
+          if (enabled()) recordSdkState('sdk:player_state_changed', state);
+          update();
+        });
+        const connected = await player.connect();
+        record('sdk:connect', {connected: safeBoolean(connected)});
+        if(!connected)throw new Error('No se pudo conectar el reproductor.');
       }
       // La selección del dispositivo y el inicio de música quedan a cargo del usuario.
-      if(player.activateElement) await player.activateElement();
+      if(player.activateElement) {
+        record('sdk:activateElement', {userActivation: safeBoolean(navigator.userActivation?.isActive)});
+        await player.activateElement();
+        record('sdk:activateElement completado');
+      }
       if(browserDevice)msg('Selecciona este dispositivo en Spotify y reproduce tu playlist.');
-    }catch(e){msg(e.message);if(player){player.disconnect();player=null;}}
+    }catch(e){
+      if (enabled()) record('sdk:Escuchar aquí falló', {message: sdkErrorMessage(e.message)});
+      msg(e.message);if(player){player.disconnect();player=null;}
+    }
     finally{action=false;controls();}
   }
   async function exit(){
-    stopped=true;clearTimeout(timer);
+    stopped=true;clearTimeout(timer);clearInterval(diagnosticTimer);
     if(player){try{await player.pause();}catch{}player.disconnect();}
     clearTokens();noTrack();
     const u=new URL(location.href);
@@ -783,8 +958,22 @@ $("#btnRefresh").addEventListener("click", cargarClima);
   el('music-toggle').addEventListener('click',toggle);
   el('music-browser').addEventListener('click',listenHere);
   el('music-exit').addEventListener('click',exit);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else update();});
-  window.addEventListener('pagehide',()=>{clearTimeout(timer);if(player)player.disconnect();});
+  document.addEventListener('visibilitychange',()=>{
+    record('página:visibilidad', {hidden: document.hidden});
+    if(document.hidden)clearTimeout(timer);else update();
+  });
+  window.addEventListener('pagehide',()=>{
+    clearTimeout(timer);
+    clearInterval(diagnosticTimer);
+    diagnosticSession++;
+    if(player)player.disconnect();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && enabled()) {
+      clearInterval(diagnosticTimer);
+      diagnosticTimer = setInterval(samplePlayer, 2000);
+    }
+  });
   init();
 })();
 </script>
