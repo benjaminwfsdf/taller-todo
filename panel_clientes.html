@@ -264,7 +264,7 @@
 
           <aside class="card" id="music-personal" aria-label="Música personal" hidden>
             <a class="music-brand" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">
-              <img src="https://storage.googleapis.com/pr-newsroom-wp/1/2023/05/Spotify_Full_Logo_RGB_White.png" alt="Spotify">
+              <img id="music-logo" data-src="https://storage.googleapis.com/pr-newsroom-wp/1/2023/05/Spotify_Full_Logo_RGB_White.png" alt="Spotify">
             </a>
             <h3>Música personal</h3>
             <p class="music-status" id="music-status" role="status">Modo privado: no utilizar para ambientar el taller ni en pantallas visibles a clientes.</p>
@@ -562,7 +562,7 @@ $("#btnRefresh").addEventListener("click", cargarClima);
   let tokens = null, refresh = null, timer, poll = null, player = null, sdk = null, stopped = false;
   let playing = false, canControl = false, action = false, browserDevice = '', retryAt = 0;
   const msg = text => el('music-status').textContent = text;
-  const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+  const b64 = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
   const random = () => b64(crypto.getRandomValues(new Uint8Array(48)));
   const get = name => sessionStorage.getItem(key + name);
   const set = (name,value) => sessionStorage.setItem(key+name,value);
@@ -750,10 +750,12 @@ $("#btnRefresh").addEventListener("click", cargarClima);
         if(!state||!verifier||params.get('state')!==state)return;
         remove('state');remove('verifier');cleanUrl();
         el('music-personal').hidden=false;
+        el('music-logo').src=el('music-logo').dataset.src;
         if(params.has('error'))throw new Error('No se autorizó Spotify.');
         await exchange({grant_type:'authorization_code',client_id:client,code:params.get('code'),redirect_uri:redirect,code_verifier:verifier});
       }else{
         el('music-personal').hidden=false;
+        el('music-logo').src=el('music-logo').dataset.src;
         tokens=JSON.parse(get('tokens')||'null');
       }
       showConnection();
