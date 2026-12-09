@@ -191,6 +191,22 @@
     .controls .btn{ min-width:0; }
     .fs{ display:none; }
   }
+
+  /* Módulo musical privado; el panel público conserva su distribución. */
+  #music-personal[hidden], #music-personal [hidden] { display:none !important; }
+  #music-personal { margin-top:14px; padding:16px; min-width:0; }
+  #music-personal h3 { margin:0 0 8px; }
+  #music-personal .music-brand { display:inline-flex; padding:8px; background:#0b0b0c; border-radius:8px; }
+  #music-personal .music-brand img { width:92px; height:auto; display:block; }
+  #music-personal .music-row { display:flex; gap:12px; align-items:center; margin:12px 0; }
+  #music-personal .music-cover { width:72px; height:72px; object-fit:contain; border-radius:4px; flex:none; }
+  #music-personal .music-meta { min-width:0; overflow-wrap:anywhere; }
+  #music-personal .music-meta a { color:var(--ink); text-decoration:none; font-weight:800; }
+  #music-personal .music-artist { color:var(--muted); margin-top:4px; }
+  #music-personal .music-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  #music-personal progress { display:block; width:100%; height:7px; accent-color:#1ed760; }
+  #music-personal .music-status { font-size:.85rem; line-height:1.4; color:var(--muted); margin-top:8px; }
+
 </style>
 <link rel="stylesheet" href="/css/styles.css">
 <script src="/js/ui.js" defer></script>
@@ -245,6 +261,34 @@
             </div>
           </aside>
 
+
+          <aside class="card" id="music-personal" aria-label="Música personal" hidden>
+            <a class="music-brand" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">
+              <img src="https://storage.googleapis.com/pr-newsroom-wp/1/2023/05/Spotify_Full_Logo_RGB_White.png" alt="Spotify">
+            </a>
+            <h3>Música personal</h3>
+            <p class="music-status" id="music-status" role="status">Modo privado: no utilizar para ambientar el taller ni en pantallas visibles a clientes.</p>
+            <button class="btn" type="button" id="music-connect">Conectar mi Spotify</button>
+            <div id="music-connected" hidden>
+              <div class="music-row" id="music-row" hidden>
+                <img class="music-cover" id="music-cover" alt="Portada" hidden>
+                <div class="music-meta">
+                  <a id="music-title" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer"></a>
+                  <div id="music-artist" class="music-artist"></div>
+                  <small id="music-explicit" hidden>Contenido explícito</small>
+                </div>
+              </div>
+              <progress id="music-progress" max="1" value="0" aria-label="Progreso de la canción"></progress>
+              <div class="music-actions">
+                <button class="btn" type="button" id="music-toggle" disabled>Reproducir</button>
+                <button class="btn" type="button" id="music-browser">Escuchar aquí (privado)</button>
+                <button class="btn btn-sec" type="button" id="music-retry">Actualizar</button>
+              </div>
+              <div class="music-status" id="music-device"></div>
+              <a href="https://open.spotify.com/collection/playlists" target="_blank" rel="noopener noreferrer" class="btn btn-sec">Mis playlists en Spotify</a>
+            </div>
+            <button class="btn btn-sec" type="button" id="music-exit">Salir del modo personal</button>
+          </aside>
           <div class="controls">
             <button class="btn" id="btnFull">⛶ Pantalla completa</button>
             <button class="btn" id="btnRefresh">↻ Actualizar clima</button>
@@ -498,6 +542,233 @@ function toggleFull(){
 $("#btnFull").addEventListener("click", toggleFull);
 $("#fsFloat").addEventListener("click", toggleFull);
 $("#btnRefresh").addEventListener("click", cargarClima);
+</script>
+
+
+<script type="module">
+(() => {
+  const params = new URLSearchParams(location.search);
+  // Nada se carga ni se autoriza automáticamente en la vista pública.
+  const callback = params.has('code') || params.has('error');
+  const mode = params.get('musica') === 'personal';
+  if (!mode && !callback) return;
+  const el = id => document.getElementById(id);
+  const key = 'taller:spotify:personal:';
+  const client = 'fc56c5e0c3a648d1bc45a44aa5df9483';
+  const redirect = location.origin + location.pathname;
+  const api = 'https://api.spotify.com/v1/me/player';
+  const tokenEndpoint = 'https://accounts.spotify.com/api/token';
+  const scope = 'user-read-playback-state user-modify-playback-state streaming user-read-private user-read-email';
+  let tokens = null, refresh = null, timer, poll = null, player = null, sdk = null, stopped = false;
+  let playing = false, canControl = false, action = false, browserDevice = '', retryAt = 0;
+  const msg = text => el('music-status').textContent = text;
+  const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+  const random = () => b64(crypto.getRandomValues(new Uint8Array(48)));
+  const get = name => sessionStorage.getItem(key + name);
+  const set = (name,value) => sessionStorage.setItem(key+name,value);
+  const remove = name => sessionStorage.removeItem(key+name);
+  function clearTokens() {
+    tokens = null;
+    remove('tokens');
+    remove('state');
+    remove('verifier');
+  }
+  function safeUrl(value, host) {
+    try {
+      const u = new URL(value);
+      return u.protocol === 'https:' && u.hostname === host ? u.href : '';
+    } catch { return ''; }
+  }
+  function cleanUrl() {
+    const u = new URL(location.href);
+    for (const k of ['code','state','error','error_description']) u.searchParams.delete(k);
+    u.searchParams.set('musica','personal');
+    history.replaceState(null,'',u);
+  }
+  async function exchange(data) {
+    const response = await fetch(tokenEndpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data)});
+    const result = await response.json();
+    if (!response.ok) {
+      if (result.error === 'invalid_grant') clearTokens();
+      throw new Error('No se pudo autorizar Spotify (' + response.status + ').');
+    }
+    if (!result.access_token || stopped) throw new Error('La sesión no está disponible.');
+    tokens = {access:result.access_token,refresh:result.refresh_token || tokens?.refresh,expires:Date.now() + result.expires_in * 1000};
+    set('tokens',JSON.stringify(tokens));
+    return tokens.access;
+  }
+  async function access(force=false) {
+    if (!tokens || stopped) throw new Error('Conecta tu cuenta de Spotify.');
+    if (!force && tokens.expires > Date.now()+60000) return tokens.access;
+    if (!tokens.refresh) { clearTokens(); throw new Error('Vuelve a conectar Spotify.'); }
+    if (!refresh) refresh = exchange({grant_type:'refresh_token',refresh_token:tokens.refresh,client_id:client}).finally(()=>{refresh=null;});
+    return refresh;
+  }
+  async function request(url,options={},retry=true) {
+    if (Date.now()<retryAt) throw new Error('Spotify limitó las consultas temporalmente.');
+    const token=await access();
+    const response=await fetch(url,{...options,headers:{...options.headers,Authorization:'Bearer '+token},cache:'no-store'});
+    if(response.status===401 && retry){await access(true);return request(url,options,false);}
+    if(response.status===429){retryAt=Date.now()+Math.max(15,Number(response.headers.get('Retry-After'))||30)*1000;throw new Error('Spotify limitó las consultas temporalmente.');}
+    if(!response.ok) throw new Error(response.status===404?'Abre Spotify y selecciona un dispositivo activo.':'Spotify respondió con error '+response.status+'.');
+    return response;
+  }
+  function controls(){
+    el('music-toggle').disabled = !canControl || action;
+    el('music-toggle').textContent = playing?'Pausar':'Reproducir';
+    el('music-browser').disabled = action;
+  }
+  function noTrack(){
+    el('music-row').hidden=true;
+    el('music-cover').hidden=true;
+    el('music-cover').removeAttribute('src');
+    el('music-title').textContent='';
+    el('music-artist').textContent='';
+    el('music-progress').value=0;
+    playing=false;canControl=false;controls();
+  }
+  function renderState(data){
+    if (!data?.item || data.item.type!=='track') {
+      noTrack();
+      msg('Abre una de tus playlists en Spotify y reproduce una canción.');
+      return;
+    }
+    const track=data.item;
+    const url=safeUrl(track.external_urls?.spotify,'open.spotify.com') || 'https://open.spotify.com/';
+    el('music-title').href=url;
+    el('music-title').textContent=track.name || 'Canción';
+    el('music-artist').textContent=(track.artists||[]).map(a=>a.name).join(', ');
+    el('music-explicit').hidden=!track.explicit;
+    const cover=track.album?.images?.[0]?.url;
+    const coverUrl=safeUrl(cover,'i.scdn.co') || safeUrl(cover,'image-cdn-ak.spotifycdn.com');
+    el('music-cover').hidden=!coverUrl;
+    if(coverUrl) el('music-cover').src=coverUrl; else el('music-cover').removeAttribute('src');
+    el('music-row').hidden=false;
+    el('music-progress').max=Math.max(1,track.duration_ms || 1);
+    el('music-progress').value=Math.max(0,data.progress_ms || 0);
+    playing=Boolean(data.is_playing);
+    const restrictions=data.actions?.disallows || {};
+    canControl=Boolean(data.device?.is_active && !data.device.is_restricted && !(playing?restrictions.pausing:restrictions.resuming));
+    el('music-device').textContent='Dispositivo: '+(data.device?.name || 'No disponible');
+    msg(playing?'Reproduciendo en tu sesión personal.':'Reproducción en pausa.');
+    controls();
+  }
+  function showConnection(){
+    el('music-connect').hidden=!!tokens;
+    el('music-connected').hidden=!tokens;
+    if(!tokens) noTrack();
+  }
+  async function update(){
+    if(stopped || !tokens || document.hidden) return;
+    if(poll) return poll;
+    clearTimeout(timer);
+    poll=(async()=>{
+      try {
+        const response=await request(api);
+        if(stopped) return;
+        const data=response.status===204?null:await response.json();
+        if(!stopped)renderState(data);
+      } catch(e) {
+        if(stopped)return;
+        noTrack();msg(e.message);
+        showConnection();
+      } finally {
+        poll=null;
+        if(!stopped && tokens && !document.hidden)timer=setTimeout(update,Math.max(15000,retryAt-Date.now()));
+      }
+    })();
+    return poll;
+  }
+  async function connect(){
+    try{
+      const verifier=random(), state=random();
+      set('verifier',verifier);set('state',state);
+      const challenge=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
+      const auth=new URL('https://accounts.spotify.com/authorize');
+      auth.search=new URLSearchParams({client_id:client,response_type:'code',redirect_uri:redirect,scope,code_challenge_method:'S256',code_challenge:challenge,state}).toString();
+      location.assign(auth);
+    }catch(e){msg('No se pudo iniciar la conexión. Utiliza un navegador seguro con almacenamiento de sesión disponible.');}
+  }
+  async function toggle(){
+    if(action||!canControl)return;
+    action=true;controls();
+    try{await request(api+(playing?'/pause':'/play'),{method:'PUT'});await update();}
+    catch(e){msg(e.message);}
+    finally{action=false;controls();}
+  }
+  async function loadPlayer(){
+    if(sdk)return sdk;
+    sdk=new Promise((resolve,reject)=>{
+      if(window.Spotify?.Player){resolve();return;}
+      const script=document.createElement('script');
+      const timeout=setTimeout(()=>reject(new Error('El reproductor no está disponible en este navegador.')),15000);
+      window.onSpotifyWebPlaybackSDKReady=()=>{clearTimeout(timeout);resolve();};
+      script.src='https://sdk.scdn.co/spotify-player.js';
+      script.onerror=()=>{clearTimeout(timeout);reject(new Error('No se pudo cargar el reproductor.'));};
+      document.head.append(script);
+    }).catch(e=>{sdk=null;throw e;});
+    return sdk;
+  }
+  async function listenHere(){
+    if(action||stopped)return;
+    action=true;controls();
+    try{
+      if(!player){
+        msg('Preparando el dispositivo de reproducción personal…');
+        await loadPlayer();
+        if(stopped)return;
+        player=new window.Spotify.Player({name:'Taller Todo - sesión personal',getOAuthToken:cb=>{access().then(cb).catch(e=>msg(e.message));},volume:0.35});
+        player.addListener('ready',({device_id})=>{
+          browserDevice=device_id;
+          msg('Selecciona «Taller Todo - sesión personal» en dispositivos de tu app Spotify, y elige tu playlist.');
+        });
+        player.addListener('not_ready',()=>{browserDevice='';msg('El dispositivo del navegador se desconectó.');});
+        for(const event of ['initialization_error','authentication_error','account_error','playback_error','autoplay_failed']){
+          player.addListener(event,()=>msg('El navegador no pudo reproducir. Abre Spotify o vuelve a pulsar Escuchar aquí.'));
+        }
+        player.addListener('player_state_changed',()=>update());
+        if(!await player.connect())throw new Error('No se pudo conectar el reproductor.');
+      }
+      // La selección del dispositivo y el inicio de música quedan a cargo del usuario.
+      if(player.activateElement) await player.activateElement();
+      if(browserDevice)msg('Selecciona este dispositivo en Spotify y reproduce tu playlist.');
+    }catch(e){msg(e.message);if(player){player.disconnect();player=null;}}
+    finally{action=false;controls();}
+  }
+  async function exit(){
+    stopped=true;clearTimeout(timer);
+    if(player){try{await player.pause();}catch{}player.disconnect();}
+    clearTokens();noTrack();
+    const u=new URL(location.href);
+    for(const k of ['musica','code','state','error','error_description'])u.searchParams.delete(k);
+    location.replace(u);
+  }
+  async function init(){
+    try{
+      if(callback){
+        const state=get('state'), verifier=get('verifier');
+        if(!state||!verifier||params.get('state')!==state)return;
+        remove('state');remove('verifier');cleanUrl();
+        el('music-personal').hidden=false;
+        if(params.has('error'))throw new Error('No se autorizó Spotify.');
+        await exchange({grant_type:'authorization_code',client_id:client,code:params.get('code'),redirect_uri:redirect,code_verifier:verifier});
+      }else{
+        el('music-personal').hidden=false;
+        tokens=JSON.parse(get('tokens')||'null');
+      }
+      showConnection();
+      if(tokens)await update();
+    }catch(e){showConnection();msg(e.message);}
+  }
+  el('music-connect').addEventListener('click',connect);
+  el('music-toggle').addEventListener('click',toggle);
+  el('music-browser').addEventListener('click',listenHere);
+  el('music-retry').addEventListener('click',update);
+  el('music-exit').addEventListener('click',exit);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else update();});
+  window.addEventListener('pagehide',()=>{clearTimeout(timer);if(player)player.disconnect();});
+  init();
+})();
 </script>
 
 </body>
