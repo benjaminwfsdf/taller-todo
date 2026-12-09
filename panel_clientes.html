@@ -206,6 +206,16 @@
   #music-personal .music-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   #music-personal progress { display:block; width:100%; height:7px; accent-color:#1ed760; }
   #music-personal .music-status { font-size:.85rem; line-height:1.4; color:var(--muted); margin-top:8px; }
+  #music-personal .music-options { margin-top:8px; min-width:0; }
+  #music-personal .music-options summary {
+    cursor:pointer; color:var(--muted); font-size:.85rem;
+    min-height:44px; padding:10px 2px; width:fit-content;
+  }
+  #music-personal .music-options summary:focus-visible { outline:2px solid var(--brand); outline-offset:3px; }
+  #music-personal .music-options-content { display:grid; gap:6px; padding-top:4px; }
+  #music-personal .music-options-content .btn { justify-self:start; }
+  #music-personal .music-actions #music-toggle { flex:0 1 auto; min-width:112px; }
+  #music-personal .music-status:empty { display:none; }
 
 </style>
 <link rel="stylesheet" href="/css/styles.css">
@@ -266,7 +276,7 @@
             <a class="music-brand" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">
               <img id="music-logo" data-src="https://storage.googleapis.com/pr-newsroom-wp/1/2023/05/Spotify_Full_Logo_RGB_White.png" alt="Spotify">
             </a>
-            <h3>Música personal</h3>
+            <h3>Sonando ahora</h3>
             <p class="music-status" id="music-status" role="status">Modo privado: no utilizar para ambientar el taller ni en pantallas visibles a clientes.</p>
             <button class="btn" type="button" id="music-connect">Conectar mi Spotify</button>
             <div id="music-connected" hidden>
@@ -281,13 +291,19 @@
               <progress id="music-progress" max="1" value="0" aria-label="Progreso de la canción"></progress>
               <div class="music-actions">
                 <button class="btn" type="button" id="music-toggle" disabled>Reproducir</button>
-                <button class="btn" type="button" id="music-browser">Escuchar aquí (privado)</button>
-                <button class="btn btn-sec" type="button" id="music-retry">Actualizar</button>
               </div>
-              <div class="music-status" id="music-device"></div>
-              <a href="https://open.spotify.com/collection/playlists" target="_blank" rel="noopener noreferrer" class="btn btn-sec">Mis playlists en Spotify</a>
             </div>
-            <button class="btn btn-sec" type="button" id="music-exit">Salir del modo personal</button>
+            <details class="music-options">
+              <summary>Opciones</summary>
+              <div class="music-options-content">
+                <div id="music-options-connected" class="music-options-content" hidden>
+                  <div class="music-status" id="music-device"></div>
+                  <button class="btn btn-sec" type="button" id="music-browser">Escuchar en este dispositivo</button>
+                  <a href="https://open.spotify.com/collection/playlists" target="_blank" rel="noopener noreferrer" class="btn btn-sec">Mis playlists en Spotify</a>
+                </div>
+                <button class="btn btn-sec" type="button" id="music-exit">Desconectar Spotify</button>
+              </div>
+            </details>
           </aside>
           <div class="controls">
             <button class="btn" id="btnFull">⛶ Pantalla completa</button>
@@ -650,12 +666,13 @@ $("#btnRefresh").addEventListener("click", cargarClima);
     const restrictions=data.actions?.disallows || {};
     canControl=Boolean(data.device?.is_active && !data.device.is_restricted && !(playing?restrictions.pausing:restrictions.resuming));
     el('music-device').textContent='Dispositivo: '+(data.device?.name || 'No disponible');
-    msg(playing?'Reproduciendo en tu sesión personal.':'Reproducción en pausa.');
+    msg(playing?'Reproduciendo':'En pausa');
     controls();
   }
   function showConnection(){
     el('music-connect').hidden=!!tokens;
     el('music-connected').hidden=!tokens;
+    el('music-options-connected').hidden=!tokens;
     if(!tokens) noTrack();
   }
   async function update(){
@@ -765,7 +782,6 @@ $("#btnRefresh").addEventListener("click", cargarClima);
   el('music-connect').addEventListener('click',connect);
   el('music-toggle').addEventListener('click',toggle);
   el('music-browser').addEventListener('click',listenHere);
-  el('music-retry').addEventListener('click',update);
   el('music-exit').addEventListener('click',exit);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else update();});
   window.addEventListener('pagehide',()=>{clearTimeout(timer);if(player)player.disconnect();});
